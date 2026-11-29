@@ -271,7 +271,7 @@ composeApp/src/
     platform/        expect declarations: audio, haptics, sharing, sound bank
   androidMain/ desktopMain/ wasmJsMain/ iosMain/   small `actual` implementations
   jvmAndAndroidMain/                               the embedded LAN duel server (Ktor)
-  commonTest/ desktopTest/                         143 tests
+  commonTest/ desktopTest/                         155 tests
 ```
 
 - **A pure engine.** The engine never mutates state; it returns the next immutable `GameState`. That
