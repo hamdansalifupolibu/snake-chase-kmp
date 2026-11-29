@@ -255,8 +255,14 @@
             shown += (goal - shown) * (finished ? 0.2 : 0.07);
             if (!finished && shown > goal) shown = goal;
             const p = Math.min(100, shown);
-            ctx.clearRect(0, 0, W, H);
-            drawSky(t); drawFloor(t); drawFlies(t); drawChase(t, p);
+            // Draw only with a real size (a tab opened in the background can start at 0 x 0), and
+            // never let a drawing error stop this loop: it is also what fades the loader out.
+            if (W >= 1 && H >= 1) {
+                try {
+                    ctx.clearRect(0, 0, W, H);
+                    drawSky(t); drawFloor(t); drawFlies(t); drawChase(t, p);
+                } catch (e) { /* skip this frame's scenery */ }
+            }
             pctEl.textContent = Math.round(p) + '%';
             if (finished && p > 99.5 && !caughtAt) caughtAt = performance.now();
             if (caughtAt && performance.now() - caughtAt > 650) {
