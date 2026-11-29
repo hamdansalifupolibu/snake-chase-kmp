@@ -25,6 +25,12 @@ past it for points, and clear five hand-painted worlds. Or duel a friend live:
 
 > **For the best picture:** the video was uploaded in 4K. If it looks soft, open
 > **⚙ Settings → Quality** in the YouTube player and pick **1080p or higher**.
+>
+> **Since the video:** it was recorded before the last round of play testing and says "about 139
+> tests". That round brought smarter snakes (route planning around cover, twin snakes that hunt as a team,
+> no passing through bars or creatures), stars that count revives, gentler teleporters and a lighter
+> Easy Tundra. The suite is now **155 tests**, run on desktop, Android and in the browser. See the
+> [commit history](../../commits/main) for each fix.
 
 **The same game on every screen:** web, desktop and Android, from one codebase.
 
@@ -250,7 +256,7 @@ wrapper.
 | Desktop (Windows / macOS / Linux) | `./gradlew :composeApp:run` |
 | Android (emulator or device) | `./gradlew :composeApp:installDebug` |
 | Web (production bundle) | `./gradlew :composeApp:wasmJsBrowserDistribution` → `composeApp/build/dist/wasmJs/productionExecutable` |
-| Tests | `./gradlew :composeApp:desktopTest` and `./gradlew ktlintCheck` |
+| Tests (desktop, Android and in the browser) | `./gradlew :composeApp:allTests` and `./gradlew ktlintCheck` |
 
 On Windows use `gradlew.bat`. Ready-made builds (Android APK, desktop app) are attached to the
 [Releases](../../releases) page.
