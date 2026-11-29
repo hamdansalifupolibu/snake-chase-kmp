@@ -186,6 +186,11 @@ fun LevelVictoryScreen(
                         StatLine("Survived", "${state.hud.survivalTimeMs / 1000}s")
                         StatLine("Stages cleared", "${result?.stagesCleared ?: level.subStages.size} / ${level.subStages.size}")
                         StatLine("Near-miss points", "+${state.score.breakdown.nearMissPoints}")
+                        val revives = result?.revivesUsed ?: 0
+                        if (revives > 0) {
+                            val cap = com.snakechase.app.levels.LevelStars.maxFor(revives)
+                            StatLine("Revives used", "$revives (max $cap★, clean run for 3★)")
+                        }
                     }
                 }
                 cheer.stamp?.let { stamp ->

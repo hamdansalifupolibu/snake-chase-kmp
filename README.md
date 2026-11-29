@@ -125,7 +125,8 @@ highlights on all three platforms.
   every stage and one rescue per stage. Scoring is identical; the world leaderboard counts Moderate
   and Hard.
 - **Hearts**: 3 revives that continue a run from just before the catch. Empty hearts come back
-  over time, or with coins earned in play.
+  over time, or with coins earned in play. Three stars need a clean run: one revive caps a clear at
+  two stars, two or more at one.
 - **Power-ups**: invincible shield, speed burst, score magnet, ghost walk, plus a dash.
 - **Slow-motion catch replay**: the camera pushes in on the bite, with sound and vibration.
 - **Daily trial**: one shared seed a day with a twist.

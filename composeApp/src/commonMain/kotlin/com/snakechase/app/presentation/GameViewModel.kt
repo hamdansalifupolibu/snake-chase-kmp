@@ -63,6 +63,7 @@ class GameViewModel(
         val checkpoint = reviveCheckpoint ?: return
         if (_state.value.phase != GamePhase.GAME_OVER || !lives.spend()) return
         reviveCheckpoint = null
+        run = run.copy(revives = run.revives + 1)
         audioManager.stopMemeRoast()
         audioManager.playSfx(SoundId.POWER_UP)
         hapticsManager.trigger(HapticStyle.HEAVY)
@@ -750,7 +751,7 @@ class GameViewModel(
         // ── Compute Star Rating & Skin Unlock ─────────────────
         val level = LevelRegistry.getById(currentLevel)
         val maxScore = level.scoringConfig.levelScoreMax
-        val stars = LevelStars.forClear(finalScore, maxScore)
+        val stars = LevelStars.forClear(finalScore, maxScore, run.revives)
         // Read before saving: a level with no stars yet has never been cleared.
         val firstClear = (settingsRepository.levelStars.value[currentLevel] ?: 0) == 0
         settingsRepository.saveLevelStars(currentLevel, stars)
@@ -785,6 +786,7 @@ class GameViewModel(
             firstClear = firstClear,
             allLevelsCleared = allLevelsCleared,
             totalStars = (1..5).sumOf { starsNow[it] ?: 0 },
+            revivesUsed = run.revives,
         )
         val newStarRatings = _state.value.levelStarRatings.toMutableMap()
         val prevStars = newStarRatings[currentLevel] ?: 0

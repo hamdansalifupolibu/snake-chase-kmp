@@ -19,6 +19,17 @@ class LevelStarsTest {
     }
 
     @Test
+    fun eachRevive_takesTheTopStarOff_butAClearKeepsOne() {
+        assertEquals(3, LevelStars.forClear(100, 100, revivesUsed = 0))
+        assertEquals(2, LevelStars.forClear(100, 100, revivesUsed = 1))
+        assertEquals(1, LevelStars.forClear(100, 100, revivesUsed = 2))
+        assertEquals(1, LevelStars.forClear(100, 100, revivesUsed = 5))
+        // A cap only lowers: a two-star score with one revive stays two, a one-star stays one.
+        assertEquals(2, LevelStars.forClear(75, 100, revivesUsed = 1))
+        assertEquals(1, LevelStars.forClear(50, 100, revivesUsed = 1))
+    }
+
+    @Test
     fun stars_surviveRestart_keepTheBest_andResetClearsThem() {
         val storage = MapSettings()
         val repo = SettingsRepositoryImpl(storage)

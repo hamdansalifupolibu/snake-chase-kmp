@@ -400,6 +400,8 @@ data class LevelResult(
     val finalScore: Int,
     val levelScoreMax: Int,
     val stars: Int, // 1, 2 or 3
+    /** Revives used on the way (each one caps the stars lower; see LevelStars). */
+    val revivesUsed: Int = 0,
     val skinUnlocked: SnakeSkin? = null, // null if already owned
     /** Star skins earned by this clear (e.g. three stars on Level 1). */
     val bonusSkins: List<SnakeSkin> = emptyList(),

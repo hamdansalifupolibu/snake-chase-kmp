@@ -9,6 +9,8 @@ data class RunStats(
     val maxCombo: Int = 0,
     val maxStreak: Int = 0,
     val dashesUsed: Int = 0,
+    /** Hearts spent to revive in this run (each one lowers the best star rating it can earn). */
+    val revives: Int = 0,
     /** A judge tool helped (god mode, a stage jump): the run can't earn anything. */
     val assisted: Boolean = false,
 )
