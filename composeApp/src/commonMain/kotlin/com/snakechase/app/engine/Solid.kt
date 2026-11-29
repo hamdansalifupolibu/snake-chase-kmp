@@ -8,12 +8,13 @@ import kotlin.math.abs
 import kotlin.math.atan2
 
 /**
- * Walls, bars and blocks are solid to snakes: a snake steers around them and slides along
- * them instead of passing through, which gives the orb room to escape behind cover.
- * (A bar that swings *into* a snake still stuns it; see GameEngine's concussion check.)
+ * Walls, bars, blocks and the worlds' creatures (sharks, jellyfish, panthers, isopods) are solid
+ * to snakes: a snake steers around them and slides along them instead of passing through, which
+ * gives the orb room to escape behind cover. (A bar or block that swings *into* a snake still
+ * stuns it; see GameEngine's concussion check. Creatures just block the way, they do no harm.)
  */
 sealed class Solid {
-    /** A rounded stick: every point within [radius] of the segment a-b. */
+    /** A rounded stick: every point within [radius] of the segment a-b (a == b is a disc). */
     data class Capsule(val a: Vec2, val b: Vec2, val radius: Float) : Solid()
 
     data class Box(val rect: Rect) : Solid()
@@ -81,8 +82,24 @@ sealed class Solid {
                     val dir = Vec2.fromAngle(obs.currentAngleRad, 1f)
                     Capsule(obs.center - dir * (obs.length / 2f), obs.center + dir * (obs.length / 2f), obs.barThickness / 2f)
                 }
+                // Creatures are round bodies that wander: snakes go around them.
+                is Obstacle.Shark -> disc(obs.position, obs.radius)
+                is Obstacle.Jellyfish -> disc(obs.position, obs.radius)
+                is Obstacle.ForestProwler -> disc(obs.position, obs.radius)
+                is Obstacle.Isopod -> disc(obs.position, obs.radius)
                 else -> null
             }
+        }
+
+        private fun disc(center: Vec2, radius: Float) = Capsule(center, center, radius)
+
+        /** [p] moved out of every solid by at least [r] (a few passes for corners between two). */
+        fun pushClear(p: Vec2, r: Float, solids: List<Solid>): Vec2 {
+            var q = p
+            repeat(2) {
+                for (s in solids) s.pushOut(q, r)?.let { q += it }
+            }
+            return q
         }
 
         private fun wrap(a: Float): Float {

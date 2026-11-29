@@ -971,10 +971,12 @@ object GameEngine {
         val d = Vortex.drift(snake.headPosition, state.obstacles, dtSec)
         if (d == Vec2.ZERO) return snake
         val r = snake.headRadius
-        val head = Vec2(
+        val drifted = Vec2(
             (snake.headPosition.x + d.x).coerceIn(r, state.arenaSize.x - r),
             (snake.headPosition.y + d.y).coerceIn(r, state.arenaSize.y - r),
         )
+        // The current can't carry a snake through a bar, block or creature.
+        val head = Solid.resolve(snake.headPosition, drifted, r, Solid.from(state.obstacles)).first
         return snake.copy(headPosition = head, history = if (snake.history.isEmpty()) snake.history else listOf(head) + snake.history.drop(1))
     }
 
@@ -996,9 +998,8 @@ object GameEngine {
             )
             CollisionDetector.checkCircleRectOverlap(headPos, headRadius, blockRect)
         }
-        is Obstacle.ForestProwler -> (obs.position - headPos).length() <= (obs.radius + headRadius)
-        is Obstacle.Isopod -> (obs.position - headPos).length() <= (obs.radius + headRadius)
-        is Obstacle.Shark -> (obs.position - headPos).length() <= (obs.radius + headRadius)
+        // Creatures (sharks, jellyfish, panthers, isopods) are solid but harmless to snakes:
+        // a snake goes around them (see Solid.from), so bumping one never stuns it.
         else -> false
     }
 }

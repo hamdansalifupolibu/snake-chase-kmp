@@ -83,11 +83,18 @@ object SnakeAI {
         val deltaMs = (deltaTimeSec * 1000f).toLong()
         val newStunMs = max(0L, snake.stunRemainingMs - deltaMs)
         if (newStunMs > 0L) {
-            return snake.copy(
-                stunRemainingMs = newStunMs,
-                mode = SnakeMode.STUNNED,
-                speed = 0f,
-                alertLevel = 0.5f,
+            // Stunned snakes don't move, but a bar still swinging round shoves them aside
+            // rather than sweeping through them.
+            return keepClear(
+                snake.copy(
+                    stunRemainingMs = newStunMs,
+                    mode = SnakeMode.STUNNED,
+                    speed = 0f,
+                    alertLevel = 0.5f,
+                ),
+                solids,
+                segmentSpacing,
+                arenaSize,
             )
         }
 
@@ -202,14 +209,7 @@ object SnakeAI {
             listOf(newHeadPos) + snake.history
         }.take(150)
 
-        val spacing = segmentSpacing.toInt().coerceAtLeast(1)
-        val updatedSegments = (0 until snake.segments.size).map { i ->
-            val histIdx = minOf((i + 1) * spacing, currentHistory.size - 1)
-            val segPos = currentHistory[histIdx]
-            val prevPos = if (histIdx > 0) currentHistory[histIdx - 1] else newHeadPos
-            val segAngle = atan2(prevPos.y - segPos.y, prevPos.x - segPos.x)
-            SnakeSegment(segPos, segAngle)
-        }
+        val updatedSegments = segmentsFrom(currentHistory, newHeadPos, snake.segments.size, segmentSpacing)
 
         // 8. Dynamic Alert Level (< 80px shifts head glow)
         val distToPlayer = newHeadPos.distanceTo(player.position)
@@ -231,14 +231,60 @@ object SnakeAI {
             }
         }
 
+        return keepClear(
+            snake.copy(
+                headPosition = newHeadPos,
+                segments = updatedSegments,
+                headAngle = finalAngle,
+                speed = effectiveSpeed,
+                alertLevel = alert,
+                history = currentHistory,
+                nav = navState,
+                // A stun that ran out part-way through this frame is over: without clearing it the
+                // leftover ms stuck, so the snake looked dazed forever and bars could never stun it again.
+                stunRemainingMs = 0L,
+                mode = if (snake.mode == SnakeMode.STUNNED) awakeMode(snake.role) else snake.mode,
+            ),
+            solids,
+            segmentSpacing,
+            arenaSize,
+        )
+    }
+
+    /** The mode a snake hunts in when not stunned (as set in [createInitialSnake]). */
+    private fun awakeMode(role: SnakeRole) = if (role == SnakeRole.PRIMARY) SnakeMode.CHASE else SnakeMode.FLANK
+
+    /** Body segments laid along the head's trail, [segmentSpacing] trail points apart. */
+    private fun segmentsFrom(history: List<Vec2>, head: Vec2, count: Int, segmentSpacing: Float): List<SnakeSegment> {
+        val spacing = segmentSpacing.toInt().coerceAtLeast(1)
+        return (0 until count).map { i ->
+            val histIdx = minOf((i + 1) * spacing, history.size - 1)
+            val segPos = history[histIdx]
+            val prevPos = if (histIdx > 0) history[histIdx - 1] else head
+            SnakeSegment(segPos, atan2(prevPos.y - segPos.y, prevPos.x - segPos.x))
+        }
+    }
+
+    /**
+     * Pushes the head and the body's trail out of any solid that has moved into them: a bar
+     * swinging round, a block sliding past, a creature wandering by, or a whirlpool's drift. So a
+     * snake never seems to pass through anything, even while it is stunned.
+     */
+    fun keepClear(snake: SnakeEntity, solids: List<Solid>, segmentSpacing: Float, arenaSize: Vec2): SnakeEntity {
+        if (solids.isEmpty()) return snake
+        fun inArena(p: Vec2, r: Float) = Vec2(p.x.coerceIn(r, arenaSize.x - r), p.y.coerceIn(r, arenaSize.y - r))
+        val head = inArena(Solid.pushClear(snake.headPosition, snake.headRadius, solids), snake.headRadius)
+        var moved = head != snake.headPosition
+        val history = snake.history.mapIndexed { i, p ->
+            val q = if (i == 0) head else inArena(Solid.pushClear(p, snake.bodyRadius, solids), snake.bodyRadius)
+            if (q != p) moved = true
+            q
+        }
+        if (!moved) return snake
         return snake.copy(
-            headPosition = newHeadPos,
-            segments = updatedSegments,
-            headAngle = finalAngle,
-            speed = effectiveSpeed,
-            alertLevel = alert,
-            history = currentHistory,
-            nav = navState,
+            headPosition = head,
+            history = history,
+            segments = if (history.isEmpty()) snake.segments else segmentsFrom(history, head, snake.segments.size, segmentSpacing),
         )
     }
 
