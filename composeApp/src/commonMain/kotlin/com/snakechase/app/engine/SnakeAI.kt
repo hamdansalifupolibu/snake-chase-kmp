@@ -76,6 +76,7 @@ object SnakeAI {
         subStageSpeedMultiplier: Float = 1.0f,
         arenaSize: Vec2 = Vec2(800f, 600f),
         solids: List<Solid> = emptyList(),
+        allies: List<SnakeEntity> = emptyList(),
     ): SnakeEntity {
         val survivalSec = elapsedSurvivalTimeMs / 1000f
 
@@ -121,12 +122,29 @@ object SnakeAI {
         val toPredicted = predictedPlayerPos - snake.headPosition
         val flankFade = ((toPredicted.length() - FLANK_FULL_STOP) / (FLANK_FULL_FROM - FLANK_FULL_STOP)).coerceIn(0f, 1f)
         val flank = if (nav.detourSec > 0f) 0f else config.flankOffsetPx * flankFade
-        val rawTarget = if (flank != 0f) {
-            val toPlayer = toPredicted.normalized()
-            val perp = Vec2(-toPlayer.y, toPlayer.x)
-            predictedPlayerPos + (perp * flank)
-        } else {
-            predictedPlayerPos
+        // Teamwork: a second snake doesn't trail the first. It aims past the orb, at the far side
+        // from its partner, so the two close in from opposite directions (a pincer).
+        val partner = if (snake.role == SnakeRole.PRIMARY) null else allies.minByOrNull { it.headPosition.distanceTo(predictedPlayerPos) }
+        val pincer = partner?.let { p ->
+            val fromPartner = predictedPlayerPos - p.headPosition
+            if (fromPartner.lengthSquared() < 1f || nav.detourSec > 0f) null else fromPartner.normalized() * (PINCER_PX * flankFade)
+        }
+        val rawTarget = when {
+            pincer != null -> predictedPlayerPos + pincer
+            flank != 0f -> {
+                val toPlayer = toPredicted.normalized()
+                val perp = Vec2(-toPlayer.y, toPlayer.x)
+                predictedPlayerPos + (perp * flank)
+            }
+            else -> predictedPlayerPos
+        }.let { t ->
+            // Spacing: heads that bunch up while still away from the orb push apart.
+            if (toPredicted.length() < SPACING_NEAR_ORB) return@let t
+            allies.fold(t) { acc, a ->
+                val apart = snake.headPosition - a.headPosition
+                val d = apart.length()
+                if (d < 1f || d >= SPACING_PX) acc else acc + apart * ((SPACING_PX - d) * SPACING_PUSH / d)
+            }
         }
         // Lookahead and flank offsets can project the aim point past a wall when the
         // player hugs an edge; aiming at an in-bounds point stops the snake overshooting.
@@ -141,16 +159,23 @@ object SnakeAI {
             replanInSec = nav.replanInSec - deltaTimeSec,
             detourSec = max(0f, nav.detourSec - deltaTimeSec),
         )
+        // A second snake routes around its partner's body too, so when the first snake takes one
+        // way round the cover, the second takes another instead of following it nose to tail.
+        val routeSolids = if (partner == null) {
+            solids
+        } else {
+            solids + allies.flatMap { a -> a.segments.map { Solid.Capsule(it.position, it.position, a.bodyRadius) } }
+        }
         val viewBlocked = solids.isNotEmpty() &&
-            !SnakeNavigator.lineOfSight(snake.headPosition, finalTarget, snake.headRadius, solids)
+            !SnakeNavigator.lineOfSight(snake.headPosition, finalTarget, snake.headRadius, routeSolids)
         val steerTarget = if (viewBlocked || navState.detourSec > 0f) {
             if (navState.path.isEmpty() || navState.replanInSec <= 0f) {
                 navState = navState.copy(
-                    path = SnakeNavigator.planPath(snake.headPosition, finalTarget, snake.headRadius + 2f, solids, arenaSize),
+                    path = SnakeNavigator.planPath(snake.headPosition, finalTarget, snake.headRadius + 2f, routeSolids, arenaSize),
                     replanInSec = REPLAN_EVERY_SEC,
                 )
             }
-            nextWaypoint(snake.headPosition, snake.headRadius, navState.path, solids)
+            nextWaypoint(snake.headPosition, snake.headRadius, navState.path, routeSolids)
         } else {
             navState = navState.copy(path = emptyList())
             finalTarget
@@ -348,4 +373,12 @@ object SnakeAI {
 
     /** Braking never goes below this share of full speed. */
     private const val MIN_BRAKE = 0.55f
+
+    /** How far past the orb (away from its partner) a second snake aims, at full distance. */
+    private const val PINCER_PX = 130f
+
+    /** Partner heads closer than this push apart, while still [SPACING_NEAR_ORB] or more from the orb. */
+    private const val SPACING_PX = 110f
+    private const val SPACING_NEAR_ORB = 140f
+    private const val SPACING_PUSH = 2f
 }

@@ -330,6 +330,7 @@ object GameEngine {
             subStageSpeedMul * state.runDifficulty.snakeSpeedFor(state.levelId),
             arenaSize = state.arenaSize,
             solids = snakeSolids,
+            allies = listOfNotNull(state.splitSnake) + state.extraSnakes,
         )
 
         // Split Snake Handling
@@ -353,6 +354,7 @@ object GameEngine {
                     subStageSpeedMul * state.runDifficulty.snakeSpeedFor(state.levelId),
                     arenaSize = state.arenaSize,
                     solids = snakeSolids,
+                    allies = listOf(updatedPrimarySnake) + state.extraSnakes,
                 )
             }
 
@@ -364,6 +366,7 @@ object GameEngine {
                     updatedExtraSnakes.add(extraSnake)
                 } else {
                     val p2 = level.snakeConfig.splitPersonality2 ?: level.snakeConfig.splitPersonality
+                    val others = listOf(updatedPrimarySnake) + listOfNotNull(updatedSplitSnake)
                     updatedExtraSnakes = updatedExtraSnakes.map { snake ->
                         SnakeAI.updateSnake(
                             snake,
@@ -375,6 +378,7 @@ object GameEngine {
                             subStageSpeedMul * state.runDifficulty.snakeSpeedFor(state.levelId),
                             arenaSize = state.arenaSize,
                             solids = snakeSolids,
+                            allies = others,
                         )
                     }.toMutableList()
                 }
