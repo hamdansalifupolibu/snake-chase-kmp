@@ -380,6 +380,13 @@ class GameViewModel(
                     val hudBefore = _state.value.hud.survivalTimeMs
                     val result = GameEngine.tick(_state.value, latestInputPos, intent.deltaMs)
                     _state.value = result.newState
+                    // Through a teleporter: the aim comes out with the orb. With a joystick or drag
+                    // steering the orb simply carries on from the exit; with a mouse it waits there
+                    // until the mouse moves, then eases toward it (see GameEngine.settleSpeedFactor).
+                    result.events.teleportedTo?.let {
+                        virtualCursorPos = it
+                        latestInputPos = it
+                    }
                     if (result.events.playerDied) {
                         // A revive (hearts) resumes from just before the catch; daily trials don't revive.
                         reviveCheckpoint = recentFrames.firstOrNull()?.takeIf { !it.isDailyChallenge }

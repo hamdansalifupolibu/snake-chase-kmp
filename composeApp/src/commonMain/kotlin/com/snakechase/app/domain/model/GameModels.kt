@@ -88,6 +88,8 @@ data class PlayerOrb(
     val dashCooldownMs: Long = 0L,
     val dashRemainingMs: Long = 0L,
     val dashTrailHistory: List<Vec2> = emptyList(),
+    /** Counts down after a teleport; meanwhile the orb's top speed eases back up (no jolt). */
+    val teleportSettleMs: Long = 0L,
 )
 
 // ─── Snake Entity & AI ────────────────────────────────────────────────────────

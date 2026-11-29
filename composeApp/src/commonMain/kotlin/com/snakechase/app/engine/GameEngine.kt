@@ -25,6 +25,8 @@ object GameEngine {
         val playHaptic: HapticStyle? = null,
         val levelCompleted: Boolean = false,
         val playerDied: Boolean = false,
+        /** The orb went through a teleporter and came out here (input should follow it). */
+        val teleportedTo: Vec2? = null,
     )
 
     data class EngineTickResult(
@@ -37,6 +39,12 @@ object GameEngine {
      */
     /** The orb's top speed in arena units per second (snakes top out around 250-350). */
     const val ORB_MAX_SPEED = 700f
+
+    /** After a teleport the orb's top speed ramps back up over this long, instead of a jolt. */
+    const val TELEPORT_SETTLE_MS = 900L
+
+    /** Top speed right out of a teleporter, as a share of the normal top speed. */
+    private const val TELEPORT_START_SPEED = 0.15f
 
     const val EASY_SHIELDS_PER_STAGE = 2
     const val EASY_SHIELDS_LAST_STAGE = 3
@@ -213,13 +221,16 @@ object GameEngine {
         val speedMul = if (hasSpeedBurst) 1.40f else 1.0f
         // The worn orb skin's small edge (see SkinPerks).
         val orbPerk = com.snakechase.app.domain.model.SkinPerks.of(state.activeOrbSkin)
+        // Just out of a teleporter: the cursor is usually still back at the other portal, so the
+        // orb's top speed starts low and eases up (a gentle drift, not a dash across the arena).
+        val settle = settleSpeedFactor(state.player.teleportSettleMs)
 
         if (state.levelId == 4) {
             // Crystal Tundra low-friction ice sliding drift inertia
             val iceFriction = 0.86f
             val desiredVel = ((clampedTarget - state.player.position) / max(0.001f, dtSec)) * speedMul
             var smoothedVel = (state.player.velocity * iceFriction) + (desiredVel * (1f - iceFriction))
-            val iceTop = ORB_MAX_SPEED * speedMul * orbPerk.speedMul
+            val iceTop = ORB_MAX_SPEED * speedMul * orbPerk.speedMul * settle
             if (smoothedVel.length() > iceTop) smoothedVel = smoothedVel * (iceTop / smoothedVel.length())
             val posCandidate = state.player.position + (smoothedVel * dtSec)
             newPlayerPos = Vec2(
@@ -232,7 +243,7 @@ object GameEngine {
             var step = (clampedTarget - state.player.position) * lerpFactor
             // A top speed: the orb chases the cursor/finger fast, but can never jump across the
             // arena (no teleporting by flicking the mouse or tapping somewhere else).
-            val maxStep = ORB_MAX_SPEED * speedMul * orbPerk.speedMul * dtSec
+            val maxStep = ORB_MAX_SPEED * speedMul * orbPerk.speedMul * settle * dtSec
             val stepLen = step.length()
             if (stepLen > maxStep) step = step * (maxStep / stepLen)
             newPlayerPos = state.player.position + step
@@ -811,11 +822,13 @@ object GameEngine {
 
         // 11. Teleporter Interaction
         var teleportedPos = newPlayerPos
+        var teleported = false
         for (i in obstacles.indices) {
             val obs = obstacles[i]
             if (obs is Obstacle.Teleporter && obs.cooldownMs <= 0L) {
                 if (CollisionDetector.checkCircleOverlap(teleportedPos, state.player.radius, obs.posA, obs.radius)) {
                     teleportedPos = obs.posB
+                    teleported = true
                     obstacles = obstacles.toMutableList().apply {
                         this[i] = obs.copy(cooldownMs = 1200L)
                     }
@@ -823,6 +836,7 @@ object GameEngine {
                     break
                 } else if (CollisionDetector.checkCircleOverlap(teleportedPos, state.player.radius, obs.posB, obs.radius)) {
                     teleportedPos = obs.posA
+                    teleported = true
                     obstacles = obstacles.toMutableList().apply {
                         this[i] = obs.copy(cooldownMs = 1200L)
                     }
@@ -874,8 +888,10 @@ object GameEngine {
         // 13. Construct updated GameState
         val updatedPlayer = state.player.copy(
             position = teleportedPos,
-            velocity = playerVelocity,
-            targetPosition = clampedTarget,
+            // Coming out of a portal starts from rest, aiming where it came out.
+            velocity = if (teleported) Vec2.ZERO else playerVelocity,
+            targetPosition = if (teleported) teleportedPos else clampedTarget,
+            teleportSettleMs = if (teleported) TELEPORT_SETTLE_MS else max(0L, state.player.teleportSettleMs - deltaTimeMs),
             trailPoints = newTrail,
             isDashing = isDashing,
             dashRemainingMs = newDashRemainingMs,
@@ -931,8 +947,23 @@ object GameEngine {
 
         return EngineTickResult(
             updatedState,
-            EngineEvents(playSound = soundToPlay, soundPitch = soundPitch, playHaptic = hapticToPlay),
+            EngineEvents(
+                playSound = soundToPlay,
+                soundPitch = soundPitch,
+                playHaptic = hapticToPlay,
+                teleportedTo = if (teleported) teleportedPos else null,
+            ),
         )
+    }
+
+    /**
+     * Share of top speed the orb may use [settleMs] after a teleport: [TELEPORT_START_SPEED] right
+     * out of the portal, easing (quadratically) back to full when the settle time runs out.
+     */
+    internal fun settleSpeedFactor(settleMs: Long): Float {
+        if (settleMs <= 0L) return 1f
+        val done = 1f - (settleMs.toFloat() / TELEPORT_SETTLE_MS).coerceIn(0f, 1f)
+        return TELEPORT_START_SPEED + (1f - TELEPORT_START_SPEED) * done * done
     }
 
     /** A vortex sweeps a snake's head along too; the body follows through the head's history. */
