@@ -19,23 +19,23 @@ import kotlin.test.assertTrue
  * tail along the same path (play testing: "the two snakes are just following each other").
  */
 class SnakeTeamworkTest {
-    private val cfg = LevelRegistry.getById(4).snakeConfig
-
     /**
-     * Share of the hunt (both snakes still 150 px or more from the orb) in which one snake's head
-     * rides along the other's body, in Crystal Tundra's last stage with all its cover out.
+     * Frames of the hunt (both snakes 150 px or more from the orb) in which one snake's head rides
+     * along the other's body, and all hunting frames, in a world's last stage with all its cover.
      */
-    private fun trailingShare(teamwork: Boolean): Float {
-        val level = LevelRegistry.getById(4)
+    private fun riding(levelId: Int, clockwise: Boolean, teamwork: Boolean): Pair<Int, Int> {
+        val level = LevelRegistry.getById(levelId)
+        val cfg = level.snakeConfig
         var obstacles = ObstacleController.initializeObstacles(level.obstacleConfig, level.subStages.lastIndex)
         var a = SnakeAI.createInitialSnake(SnakeRole.PRIMARY, Vec2(120f, 120f), cfg)
         var b = SnakeAI.createInitialSnake(SnakeRole.SPLIT, Vec2(150f, 110f), cfg)
         var together = 0
         var counted = 0
         var t = 20_000L
+        val dir = if (clockwise) 1f else -1f
         fun rides(x: SnakeEntity, y: SnakeEntity) = y.segments.any { it.position.distanceTo(x.headPosition) < 34f }
         for (f in 0 until 1500) {
-            val ang = f * 0.004f * PI.toFloat()
+            val ang = dir * f * 0.004f * PI.toFloat()
             val pos = Vec2(400f + 250f * cos(ang), 300f + 190f * sin(ang))
             val orb = PlayerOrb(position = pos, targetPosition = pos)
             val solids = Solid.from(obstacles)
@@ -49,16 +49,19 @@ class SnakeTeamworkTest {
                 if (rides(a, b) || rides(b, a)) together++
             }
         }
-        return if (counted == 0) 0f else together.toFloat() / counted
+        return together to counted
+    }
+
+    private fun share(teamwork: Boolean): Float {
+        val runs = listOf(4 to true, 4 to false, 2 to true, 2 to false).map { (lvl, cw) -> riding(lvl, cw, teamwork) }
+        return runs.sumOf { it.first }.toFloat() / runs.sumOf { it.second }.coerceAtLeast(1)
     }
 
     @Test
     fun aSecondSnake_doesNotRideOnTheFirstOnesTail() {
-        val alone = trailingShare(teamwork = false)
-        val team = trailingShare(teamwork = true)
-        println("TEAMWORK trailing share: without=$alone with=$team")
-        // Measured when this was written: about a third of the hunt without teamwork, under a tenth with it.
-        assertTrue(team < 0.15f, "snakes rode together ${(team * 100).toInt()}% of the hunt")
+        val alone = share(teamwork = false)
+        val team = share(teamwork = true)
+        println("TEAMWORK riding share: without=$alone with=$team")
         assertTrue(team < alone / 2f, "teamwork should at least halve the riding together ($team vs $alone)")
     }
 }

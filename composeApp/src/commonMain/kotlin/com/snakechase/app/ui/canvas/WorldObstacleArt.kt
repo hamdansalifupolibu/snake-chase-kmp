@@ -318,25 +318,6 @@ internal fun DrawScope.drawFrostling(critter: Obstacle.Isopod) {
     drawCircle(Color(0xFF7FC8F0), r * 0.08f, o(eye.x, eye.y + r * 0.2f))
 }
 
-/** Tundra's danger zone: thin, cracking ice over black water. */
-internal fun DrawScope.drawThinIce(zone: Obstacle.DangerZone) {
-    val r = zone.rect
-    val pulse = 0.5f + 0.5f * sin(zone.pulsePhase)
-    drawRoundRect(Color(0xFF06243A).copy(alpha = 0.55f), o(r.left, r.top), Size(r.width, r.height), CornerRadius(14f))
-    drawRoundRect(Ice.copy(alpha = 0.25f + 0.15f * pulse), o(r.left, r.top), Size(r.width, r.height), CornerRadius(14f))
-    val crack = Color.White.copy(alpha = 0.65f + 0.3f * pulse)
-    val cx = r.centerX
-    val cy = r.centerY
-    for (i in 0 until 6) {
-        val ang = i * PI.toFloat() / 3f + 0.4f
-        val mid = o(cx + cos(ang) * r.width * 0.2f, cy + sin(ang) * r.height * 0.22f)
-        val end = o(cx + cos(ang + 0.25f) * r.width * 0.45f, cy + sin(ang + 0.25f) * r.height * 0.45f)
-        drawLine(crack, o(cx, cy), mid, strokeWidth = 1.6f)
-        drawLine(crack, mid, end, strokeWidth = 1.1f)
-    }
-    drawRoundRect(Frost.copy(alpha = 0.8f), o(r.left, r.top), Size(r.width, r.height), CornerRadius(14f), style = Stroke(2f))
-}
-
 /** Portals keep their shared gate, framed in the world's own material (leaves or ice crystals). */
 internal fun DrawScope.drawPortalTrim(style: WorldStyle, tele: Obstacle.Teleporter) {
     if (style != WorldStyle.GROVE && style != WorldStyle.TUNDRA) return

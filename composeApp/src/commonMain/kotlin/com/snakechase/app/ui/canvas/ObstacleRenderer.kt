@@ -38,7 +38,7 @@ object ObstacleRenderer {
                         WorldStyle.GROVE, WorldStyle.TUNDRA -> drawWorldBlock(world, obs)
                         else -> drawMovingBlock(obs)
                     }
-                    is Obstacle.DangerZone -> if (world == WorldStyle.TUNDRA) drawThinIce(obs) else drawDangerZone(obs)
+                    is Obstacle.DangerZone -> drawDangerZone(obs)
                     is Obstacle.Teleporter -> {
                         drawTeleporter(obs)
                         drawPortalTrim(world, obs)

@@ -93,7 +93,7 @@ highlights on all three platforms.
    *KMP:* `GameEngine.tick(state, input, dt)` is one pure function shared by every platform.
 3. **See all 36 stages fast.** Open the **judge tools**: turn on god mode, jump to any world and
    stage, or **Win level** to skip ahead. Try *Abyssal Chase* (whirlpools), *Crucible Core* (lava
-   cracks) and *Crystal Tundra, stage 7* (frostlings, snow whirls, icicles, thin ice).
+   cracks) and *Crystal Tundra, stage 7* (frostlings, snow whirls, icicles).
 4. **Change your look.** Open the skin shop (palette icon), pick a snake on **Snakes** and an orb on
    **Orbs**, then start a stage to see them in play.
 5. **Settings (gear icon).** Touch drag or joystick, left or right thumb, music and sound volume,

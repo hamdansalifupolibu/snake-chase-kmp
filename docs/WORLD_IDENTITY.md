@@ -21,7 +21,7 @@ the same in another.
 | Wall | neon wall | mossy log | none | ice slab | none |
 | Spinning bar | neon bar | jungle branch | anchor chain | icicle spear | molten girder |
 | Moving block | neon block | mossy boulder | none | ice block | none |
-| Danger zone | neon zone | none | none | thin ice | lava zone |
+| Danger zone | neon zone | none | none | none | lava zone |
 | Portal | neon gate | leaf-ringed gate | none | frost-ringed gate | none |
 | Vortex | none | none | whirlpool (one, pulls and spins, not lethal) | snow whirl | none |
 | Falling hazard | none | none | none | icicles | embers |

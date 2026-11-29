@@ -1,7 +1,6 @@
 package com.snakechase.app.levels
 
 import com.snakechase.app.domain.model.ObstacleTheme
-import com.snakechase.app.domain.model.Rect
 import com.snakechase.app.domain.model.Vec2
 
 /**
@@ -29,7 +28,7 @@ val Level4CrystalTundra: LevelConfig = LevelConfig(
         SubStage(3, "Split + Tele", "Dual hunters + teleporter disruption active", 48_000L, 410),
         SubStage(4, "Glacier Twin", "Twin frost serpents emerge!", 66_000L, 510),
         SubStage(5, "Crystal Trap", "Two snow whirls sweep the frozen tundra", 85_000L, 620),
-        SubStage(6, "Ice Storm", "Icicles fall from the glacier — thin ice spreads", 105_000L, 750),
+        SubStage(6, "Ice Storm", "Icicles fall from the glacier", 105_000L, 750),
         SubStage(7, "Tundra Core", "All obstacles — max split aggression!", 127_000L, 900),
     ),
     palette = LevelPalette(
@@ -128,9 +127,6 @@ val Level4CrystalTundra: LevelConfig = LevelConfig(
         movingBlocks = listOf(
             MovingBlockPlacement(id = "ice_floe", size = Vec2(72f, 16f), patrolA = Vec2(140f, 430f), patrolB = Vec2(660f, 430f), speed = 135f, theme = ObstacleTheme.CYAN, unlockSubStage = 2),
         ),
-        dangerZones = listOf(
-            DangerZonePlacement(id = "brittle_ice", rect = Rect(548f, 196f, 128f, 112f), theme = ObstacleTheme.CYAN, unlockSubStage = 3),
-        ),
         teleporters = listOf(
             TeleporterPlacement(id = "frost_rift_teleporter", posA = Vec2(118f, 128f), posB = Vec2(682f, 462f), radius = 26f, theme = ObstacleTheme.CYAN, unlockSubStage = 0),
         ),
@@ -143,10 +139,12 @@ val Level4CrystalTundra: LevelConfig = LevelConfig(
                 radius = 33f,
                 unlockSubStage = 1,
             ),
+            // The top isopod sets off from the right, walking left along the top, while the south one
+            // sets off from the left walking right: the pair cross the ice in opposite directions.
             IsopodPlacement(
                 id = "isopod_ne",
-                initialPos = Vec2(146f, 108f),
-                patrol = listOf(Vec2(146f, 108f), Vec2(426f, 86f), Vec2(632f, 128f), Vec2(724f, 248f), Vec2(656f, 312f), Vec2(468f, 288f), Vec2(292f, 196f)),
+                initialPos = Vec2(632f, 128f),
+                patrol = listOf(Vec2(632f, 128f), Vec2(426f, 86f), Vec2(146f, 108f), Vec2(292f, 196f), Vec2(468f, 288f), Vec2(656f, 312f), Vec2(724f, 248f)),
                 speed = 28f,
                 radius = 33f,
                 unlockSubStage = 1,

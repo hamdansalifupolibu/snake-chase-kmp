@@ -57,14 +57,18 @@ enum class Difficulty(
     /** Snake speed on this level. Easy ramps gently from Level 1 (55%) to Level 5 (72%). */
     fun snakeSpeedFor(levelId: Int): Float = if (this == EASY) EASY_SPEED_BY_LEVEL.getOrElse(levelId - 1) { 0.72f } else snakeSpeed
 
-    /** Share of each obstacle kind kept on this level. Easy: a third on Level 1, half by Level 5. */
+    /**
+     * Share of each obstacle kind kept on this level. Easy: a third on Level 1, half by Level 5,
+     * but a quarter on Crystal Tundra, which has the most kinds of hazard: its last stages were
+     * still too crowded for beginners (one of every kind always stays, so its cast is whole).
+     */
     fun obstacleShareFor(levelId: Int): Float = if (this == EASY) EASY_OBSTACLES_BY_LEVEL.getOrElse(levelId - 1) { 0.5f } else obstacleShare
 
     companion object {
         val RECOMMENDED = MODERATE
 
         private val EASY_SPEED_BY_LEVEL = listOf(0.55f, 0.60f, 0.64f, 0.68f, 0.72f)
-        private val EASY_OBSTACLES_BY_LEVEL = listOf(0.34f, 0.4f, 0.45f, 0.5f, 0.5f)
+        private val EASY_OBSTACLES_BY_LEVEL = listOf(0.34f, 0.4f, 0.45f, 0.25f, 0.5f)
 
         /**
          * Easy snakes are lazier, not just slower (Pac-Man style): wider turns, barely any
