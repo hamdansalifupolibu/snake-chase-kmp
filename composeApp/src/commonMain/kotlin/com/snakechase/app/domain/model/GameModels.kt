@@ -114,9 +114,24 @@ data class SnakeEntity(
     val history: List<Vec2> = emptyList(),
     val isVisible: Boolean = true,
     val stunRemainingMs: Long = 0L,
+    val nav: SnakeNav = SnakeNav(),
 ) {
     val isStunned: Boolean get() = stunRemainingMs > 0L
 }
+
+/**
+ * What a snake remembers between frames to get around cover: its planned route, how far it has
+ * turned since it last got closer to the orb (a full turn with no progress means circling), and
+ * how long it has been close to the orb without catching it.
+ */
+data class SnakeNav(
+    val path: List<Vec2> = emptyList(),
+    val replanInSec: Float = 0f,
+    val turnSinceProgress: Float = 0f,
+    val progressMark: Float = Float.MAX_VALUE,
+    val detourSec: Float = 0f,
+    val nearSec: Float = 0f,
+)
 
 // ─── Scoring & Combo ──────────────────────────────────────────────────────────
 

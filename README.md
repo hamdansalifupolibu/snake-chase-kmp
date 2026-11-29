@@ -259,8 +259,8 @@ On Windows use `gradlew.bat`. Ready-made builds (Android APK, desktop app) are a
 ```
 composeApp/src/
   commonMain/        the whole game, shared by every platform
-    engine/          GameEngine (pure tick), SnakeAI, MultiplayerEngine, Vortex, Solid,
-                     PowerUpSystem, ScoringEngine
+    engine/          GameEngine (pure tick), SnakeAI, SnakeNavigator (A* around cover),
+                     MultiplayerEngine, Vortex, Solid, PowerUpSystem, ScoringEngine
     levels/          5 world definitions, scoring budget, stars
     presentation/    GameViewModel + GameIntent (unidirectional state flow)
     network/         DuelSession, Firebase Realtime Database + LAN transports, quick match
@@ -270,7 +270,7 @@ composeApp/src/
     platform/        expect declarations: audio, haptics, sharing, sound bank
   androidMain/ desktopMain/ wasmJsMain/ iosMain/   small `actual` implementations
   jvmAndAndroidMain/                               the embedded LAN duel server (Ktor)
-  commonTest/ desktopTest/                         139 tests
+  commonTest/ desktopTest/                         143 tests
 ```
 
 - **A pure engine.** The engine never mutates state; it returns the next immutable `GameState`. That

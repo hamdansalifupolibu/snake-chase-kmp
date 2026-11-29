@@ -8,6 +8,8 @@ import com.snakechase.app.domain.model.SnakeSegment
 import com.snakechase.app.domain.model.Vec2
 import com.snakechase.app.levels.SnakePersonalityConfig
 import com.snakechase.app.levels.SnakeSetupConfig
+import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.max
 import kotlin.math.min
@@ -105,10 +107,17 @@ object SnakeAI {
         val predictedPlayerPos = player.position + (player.velocity * lookaheadSec)
 
         // 4. Apply Flanking / Intercept Offset
-        val rawTarget = if (config.flankOffsetPx != 0f) {
-            val toPlayer = (predictedPlayerPos - snake.headPosition).normalized()
+        // The side offset fades out as the snake closes in: a fixed offset up close makes the aim
+        // point swing around the orb with the snake, and the snake circles it forever. A snake that
+        // was caught circling drops the flank and comes straight in.
+        val nav = snake.nav
+        val toPredicted = predictedPlayerPos - snake.headPosition
+        val flankFade = ((toPredicted.length() - FLANK_FULL_STOP) / (FLANK_FULL_FROM - FLANK_FULL_STOP)).coerceIn(0f, 1f)
+        val flank = if (nav.detourSec > 0f) 0f else config.flankOffsetPx * flankFade
+        val rawTarget = if (flank != 0f) {
+            val toPlayer = toPredicted.normalized()
             val perp = Vec2(-toPlayer.y, toPlayer.x)
-            predictedPlayerPos + (perp * config.flankOffsetPx)
+            predictedPlayerPos + (perp * flank)
         } else {
             predictedPlayerPos
         }
@@ -120,8 +129,28 @@ object SnakeAI {
             rawTarget.y.coerceIn(wallMargin, arenaSize.y - wallMargin),
         )
 
+        // 4b. Cover in the way: follow a planned route instead of pushing at the obstacle.
+        var navState = nav.copy(
+            replanInSec = nav.replanInSec - deltaTimeSec,
+            detourSec = max(0f, nav.detourSec - deltaTimeSec),
+        )
+        val viewBlocked = solids.isNotEmpty() &&
+            !SnakeNavigator.lineOfSight(snake.headPosition, finalTarget, snake.headRadius, solids)
+        val steerTarget = if (viewBlocked || navState.detourSec > 0f) {
+            if (navState.path.isEmpty() || navState.replanInSec <= 0f) {
+                navState = navState.copy(
+                    path = SnakeNavigator.planPath(snake.headPosition, finalTarget, snake.headRadius + 2f, solids, arenaSize),
+                    replanInSec = REPLAN_EVERY_SEC,
+                )
+            }
+            nextWaypoint(snake.headPosition, snake.headRadius, navState.path, solids)
+        } else {
+            navState = navState.copy(path = emptyList())
+            finalTarget
+        }
+
         // 5. Steer Head towards Target with angular interpolation
-        val desiredDir = finalTarget - snake.headPosition
+        val desiredDir = steerTarget - snake.headPosition
         val probe = min(90f, max(snake.headRadius * 2f, desiredDir.length()))
         val desiredAngle = Solid.steer(
             snake.headPosition,
@@ -136,7 +165,12 @@ object SnakeAI {
 
         // 6. Advance Head Position
         val moveDir = Vec2.fromAngle(newAngle, 1f)
-        val freeHeadPos = snake.headPosition + (moveDir * effectiveSpeed * deltaTimeSec)
+        val brake = if (!viewBlocked && nav.nearSec > NEAR_PATIENCE_SEC) {
+            brakeForTurn(snake.headPosition, newAngle, player.position, effectiveSpeed, effectiveTurnRate)
+        } else {
+            1f
+        }
+        val freeHeadPos = snake.headPosition + (moveDir * effectiveSpeed * brake * deltaTimeSec)
         // 6a. Walls, bars and blocks are solid: push back out and glide along the surface.
         val (unboundedHeadPos, slideAngle) = Solid.resolve(snake.headPosition, freeHeadPos, snake.headRadius, solids)
 
@@ -181,6 +215,22 @@ object SnakeAI {
         val distToPlayer = newHeadPos.distanceTo(player.position)
         val alert = if (distToPlayer < 80f) (80f - distToPlayer) / 80f else 0f
 
+        // 9. Circling check: count how far the head has turned since it last got clearly closer.
+        // Close to a full turn with no progress means it is going round in circles, so it takes
+        // the planned route straight at the orb for a while (no flank, route re-planned now).
+        val mark = nav.progressMark + MARK_RELAX_PER_SEC * deltaTimeSec
+        navState = navState.copy(nearSec = if (distToPlayer < NEAR_RANGE) nav.nearSec + deltaTimeSec else 0f)
+        navState = if (distToPlayer < mark - PROGRESS_STEP) {
+            navState.copy(turnSinceProgress = 0f, progressMark = distToPlayer)
+        } else {
+            val turned = navState.turnSinceProgress + wrap(finalAngle - snake.headAngle)
+            if (abs(turned) >= CIRCLE_TURN) {
+                navState.copy(turnSinceProgress = 0f, progressMark = distToPlayer, detourSec = DETOUR_SEC, replanInSec = 0f)
+            } else {
+                navState.copy(turnSinceProgress = turned, progressMark = mark)
+            }
+        }
+
         return snake.copy(
             headPosition = newHeadPos,
             segments = updatedSegments,
@@ -188,6 +238,68 @@ object SnakeAI {
             speed = effectiveSpeed,
             alertLevel = alert,
             history = currentHistory,
+            nav = navState,
         )
     }
+
+    /** The farthest of the next few route points the head can reach in a straight line. */
+    private fun nextWaypoint(head: Vec2, radius: Float, path: List<Vec2>, solids: List<Solid>): Vec2 {
+        var start = 0
+        while (start < path.lastIndex && path[start].distanceTo(head) < SnakeNavigator.CELL) start++
+        var pick = path[start]
+        for (i in start + 1..min(start + 3, path.lastIndex)) {
+            if (SnakeNavigator.lineOfSight(head, path[i], radius, solids)) pick = path[i]
+        }
+        return pick
+    }
+
+    /**
+     * Speed factor (0.55..1) that lets the snake make the turn onto [target]. Heading [angle] and
+     * the target fix the one circle through both, of radius d / (2 sin θ); if that is tighter than
+     * the snake can turn at full speed (speed / turnRate), it slows until it fits.
+     */
+    private fun brakeForTurn(head: Vec2, angle: Float, target: Vec2, speed: Float, turnRate: Float): Float {
+        if (speed <= 0f || turnRate <= 0f) return 1f
+        val to = target - head
+        val d = to.length()
+        if (d < 1f) return 1f
+        val sinTheta = abs(kotlin.math.sin(wrap(atan2(to.y, to.x) - angle)))
+        if (sinTheta < 0.05f) return 1f
+        val needed = d / (2f * sinTheta)
+        val canDo = speed / turnRate
+        return if (needed >= canDo) 1f else max(MIN_BRAKE, needed / canDo)
+    }
+
+    private fun wrap(a: Float): Float {
+        var d = a
+        while (d > PI) d -= (2 * PI).toFloat()
+        while (d < -PI) d += (2 * PI).toFloat()
+        return d
+    }
+
+    /** Flank offset is full at this distance or more from the orb... */
+    private const val FLANK_FULL_FROM = 300f
+
+    /** ...and gone at this distance or less. */
+    private const val FLANK_FULL_STOP = 70f
+    private const val REPLAN_EVERY_SEC = 0.3f
+
+    /** Turning this far (about 0.85 of a circle) without getting closer counts as circling. */
+    private val CIRCLE_TURN = (1.7 * PI).toFloat()
+
+    /** Getting this much closer counts as progress and resets the turn count. */
+    private const val PROGRESS_STEP = 30f
+
+    /** Lets the progress mark drift up, so an orb that runs away doesn't block progress forever. */
+    private const val MARK_RELAX_PER_SEC = 20f
+    private const val DETOUR_SEC = 2f
+
+    /** Close to the orb means within this distance... */
+    private const val NEAR_RANGE = 150f
+
+    /** ...and after this long close by without a catch, the snake brakes into its turns. */
+    private const val NEAR_PATIENCE_SEC = 1f
+
+    /** Braking never goes below this share of full speed. */
+    private const val MIN_BRAKE = 0.55f
 }
