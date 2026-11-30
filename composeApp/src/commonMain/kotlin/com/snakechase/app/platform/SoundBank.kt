@@ -7,7 +7,7 @@ import snakechase.composeapp.generated.resources.Res
 /**
  * Every sound in the game, in one place, shared by all platforms. Files live in
  * composeResources/files/audio; each platform's [AudioManager] plays them by URI.
- * Credits for every file are in docs/CREDITS.md.
+ * Credits for every file are in CREDITS.md.
  */
 object SoundBank {
     data class Meme(val file: String, val caption: String)
@@ -39,7 +39,7 @@ object SoundBank {
         SoundId.UNLOCK -> "unlock.wav"
     }
 
-    /** Every world has its own music (see docs/CREDITS.md); Eclipse scores the fire world and every duel and hunt. */
+    /** Every world has its own music (see CREDITS.md); Eclipse scores the fire world and every duel and hunt. */
     fun musicFile(levelId: Int): String = when (levelId) {
         1 -> "l1_neon_synthwave_house.mp3"
         2 -> "l2_grove_joyful_jungle.mp3"

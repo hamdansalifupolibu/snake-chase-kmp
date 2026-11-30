@@ -195,7 +195,7 @@ A minimal but real game: one snake, no obstacles, no levels beyond 1, no HUD. Bu
   - Platform support table with CI badge
   - Screenshots of all 5 levels (landscape grid)
   - How to Run (Android / Desktop / iOS)
-  - Architecture section (link to `docs/ARCHITECTURE.md`)
+  - Architecture section (link to `ARCHITECTURE.md`)
   - Tech Stack table
   - Features checklist
   - **Judge's Walkthrough** section (step-by-step to experience all 5 levels + multiplayer)

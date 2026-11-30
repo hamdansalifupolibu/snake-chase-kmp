@@ -13,6 +13,9 @@ past it for points, and clear five hand-painted worlds. Or duel a friend live:
 
 ### ▶ Play it now in your browser: **https://snake-chase01.web.app**
 
+📄 **Read:** [Essay](ESSAY.md) · [Devlog](DEVLOG.md) · [Architecture](ARCHITECTURE.md) ·
+[Technical decisions](TECH_DECISIONS.md) · [Credits](CREDITS.md)
+
 ### 🎥 Watch the 5-minute demo
 
 <p align="center">
@@ -58,7 +61,7 @@ Snake Chase started on my dad's Nokia "yam phone", as we call it in Ghana. I los
 was 13, and that game is one of the memories I still have of him. Snake was the first phone game
 for millions of people, and I wanted to bring it back on the devices we use today. So I turned it around: you are the food. Built with Kotlin Multiplatform and Compose
 Multiplatform by **Hamdan Salifu Polibu**, University of Mines and Technology, Ghana.
-[Read the full essay →](docs/ESSAY.md) · [How it was built, step by step →](docs/DEVLOG.md)
+[Read the full essay →](ESSAY.md) · [How it was built, step by step →](DEVLOG.md)
 
 ## One codebase, three platforms
 
@@ -176,7 +179,7 @@ Every live duel has a synced countdown, pause with a 10-second return window, qu
   back.
 - **Welcome tour** on first open, and one tip card before your first run (it shows the controls for
   your device), so new players and judges know where everything is.
-- Per-world music and original sound effects ([credits](docs/CREDITS.md)), haptics, screen shake,
+- Per-world music and original sound effects ([credits](CREDITS.md)), haptics, screen shake,
   and optional meme roasts after every third loss.
 - Controls for everyone: mouse, touch, keyboard, or an on-screen thumbstick on the left or right
   thumb, for left- and right-handed players, in every mode (levels, Vs AI, online and friend duels).
@@ -287,8 +290,8 @@ composeApp/src/
 
 Tech: Kotlin 2.1 · Compose Multiplatform 1.7 · Kotlin/Wasm · Koin · Ktor · kotlinx.serialization ·
 kotlinx.datetime · multiplatform-settings · Firebase (Auth, Firestore, Realtime Database, Hosting)
-over REST · ktlint. More detail: [architecture](docs/ARCHITECTURE.md),
-[technical decisions](docs/TECH_DECISIONS.md).
+over REST · ktlint. More detail: [architecture](ARCHITECTURE.md),
+[technical decisions](TECH_DECISIONS.md).
 
 ## Troubleshooting
 
@@ -302,5 +305,5 @@ over REST · ktlint. More detail: [architecture](docs/ARCHITECTURE.md),
 ## Credits & licence
 
 Created by **Hamdan Salifu Polibu** for the Kotlin Multiplatform Contest.
-Music and sound credits (all CC0 third-party audio): [docs/CREDITS.md](docs/CREDITS.md).
+Music and sound credits (all CC0 third-party audio): [CREDITS.md](CREDITS.md).
 Licensed under the [Apache License 2.0](LICENSE).
