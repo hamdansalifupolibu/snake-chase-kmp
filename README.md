@@ -32,7 +32,7 @@ past it for points, and clear five hand-painted worlds. Or duel a friend live:
 > **Since the video:** it was recorded before the last round of play testing and says "about 139
 > tests". That round brought smarter snakes (route planning around cover, twin snakes that hunt as a team,
 > no passing through bars or creatures), stars that count revives, gentler teleporters and a lighter
-> Easy Tundra. The suite is now **155 tests**, run on desktop, Android and in the browser. See the
+> Easy Tundra. The suite is now **156 tests**, run on desktop, Android and in the browser. See the
 > [commit history](../../commits/main) for each fix.
 
 **The same game on every screen:** web, desktop and Android, from one codebase.
@@ -280,7 +280,7 @@ composeApp/src/
     platform/        expect declarations: audio, haptics, sharing, sound bank
   androidMain/ desktopMain/ wasmJsMain/ iosMain/   small `actual` implementations
   jvmAndAndroidMain/                               the embedded LAN duel server (Ktor)
-  commonTest/ desktopTest/                         155 tests
+  commonTest/ desktopTest/                         156 tests
 ```
 
 - **A pure engine.** The engine never mutates state; it returns the next immutable `GameState`. That
