@@ -51,6 +51,13 @@ import com.snakechase.app.ui.theme.displayStyle
 /** How to steer on this device, in one line. */
 val steerHint: String get() = if (isKeyboardPrimary) "Point with your mouse (no clicking), or use WASD / arrow keys." else "Drag your finger anywhere, or switch to the thumbstick in Settings."
 
+/** What the Dash button is for, in one line, with this device's way to trigger it. */
+val dashHint: String get() = if (isKeyboardPrimary) {
+    "In trouble? Dash (Space, or the button bottom-right): a quick burst the snake can't catch."
+} else {
+    "In trouble? Tap Dash (bottom-right): a quick burst the snake can't catch."
+}
+
 private data class TourCard(val icon: ArcadeIcon, val title: String, val body: String)
 
 private val tour = listOf(
@@ -62,7 +69,13 @@ private val tour = listOf(
             "Keyboard: WASD or the arrow keys, Space to dash.\nPrefer a thumbstick? Switch to it in Settings." +
             if (isKeyboardPrimary) "\n(On this device, try the mouse.)" else "\n(On this device, try dragging.)",
     ),
-    TourCard(ArcadeIcon.Bolt, "Live dangerously", "Graze past the snake: the closer the call, the bigger the score. Grab power-ups, dash out of trouble, and keep your streak alive."),
+    TourCard(
+        ArcadeIcon.Bolt,
+        "Live dangerously",
+        "Graze past the snake: the closer the call, the bigger the score. Grab glowing power-ups.\n" +
+            "In a tight spot, Dash (the button bottom-right, or Space): a quick burst the snake can't catch. " +
+            "It recharges in a few seconds.",
+    ),
     TourCard(ArcadeIcon.Scale, "Judges, start here", "Tap the scales button (top right) for Judge tools: god mode, jump to any level or stage, spawn hazards. Then try 1v1 Duel: roles flip every round."),
 )
 
@@ -136,6 +149,7 @@ fun BoxScope.FirstRunTips(onStart: () -> Unit) {
             OutlinedText("You're the food: run!", displayStyle(26.sp), fill = Banana, outlineWidth = 5.dp, shadow = 3.dp)
             Text("Keep away from the snake's head until the clock runs out.", color = Cream, fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
             Text(steerHint, color = Lime, fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            Text(dashHint, color = Banana, fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
             Text("Close calls score big. Glowing orbs are power-ups.", color = Cream.copy(alpha = 0.8f), fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
             ArcadeButton("Start", icon = ArcadeIcon.Play, fill = Lime, onClick = onStart, modifier = Modifier.fillMaxWidth())
         }

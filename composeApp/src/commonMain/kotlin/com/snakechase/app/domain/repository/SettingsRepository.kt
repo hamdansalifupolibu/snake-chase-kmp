@@ -69,6 +69,7 @@ class SettingsRepositoryImpl(
         memeRoasts = storage.getBoolean(KEY_MEME_ROASTS, true),
         tourSeen = storage.getBoolean(KEY_TOUR_SEEN, false),
         firstRunTipsSeen = storage.getBoolean(KEY_FIRST_RUN_TIPS, false),
+        dashLearned = storage.getBoolean(KEY_DASH_LEARNED, false),
         steeringMode = try {
             SteeringMode.valueOf(storage.getString(KEY_STEERING_MODE, SteeringMode.POINTER.name))
         } catch (_: Exception) {
@@ -134,6 +135,7 @@ class SettingsRepositoryImpl(
         storage.putBoolean(KEY_MEME_ROASTS, updated.memeRoasts)
         storage.putBoolean(KEY_TOUR_SEEN, updated.tourSeen)
         storage.putBoolean(KEY_FIRST_RUN_TIPS, updated.firstRunTipsSeen)
+        storage.putBoolean(KEY_DASH_LEARNED, updated.dashLearned)
         storage.putString(KEY_JOYSTICK_SIDE, updated.joystickSide.name)
         storage.putString(KEY_PARTICLE_QUALITY, updated.particleQuality.name)
         storage.putFloat(KEY_TOUCH_SENSITIVITY, updated.touchSensitivity)
@@ -206,6 +208,7 @@ class SettingsRepositoryImpl(
         private const val KEY_MEME_ROASTS = "sc_meme_roasts"
         private const val KEY_TOUR_SEEN = "sc_tour_seen"
         private const val KEY_FIRST_RUN_TIPS = "sc_first_run_tips"
+        private const val KEY_DASH_LEARNED = "sc_dash_learned"
         private const val KEY_JOYSTICK_SIDE = "sc_joystick_side"
         private const val KEY_PARTICLE_QUALITY = "sc_particle_quality"
         private const val KEY_TOUCH_SENSITIVITY = "sc_touch_sensitivity"

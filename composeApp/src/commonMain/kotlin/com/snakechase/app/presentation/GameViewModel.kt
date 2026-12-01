@@ -308,6 +308,8 @@ class GameViewModel(
                 val current = _state.value
                 if (current.phase == GamePhase.PLAYING && current.player.dashCooldownMs <= 0L && !current.player.isDashing) {
                     run = run.copy(dashesUsed = run.dashesUsed + 1)
+                    // First dash ever: the hint by the Dash button has done its job.
+                    if (!current.settings.dashLearned) settingsRepository.updateSettings { it.copy(dashLearned = true) }
                     audioManager.playSfx(SoundId.DASH)
                     hapticsManager.trigger(HapticStyle.DASH_BURST)
                     _state.update { s ->

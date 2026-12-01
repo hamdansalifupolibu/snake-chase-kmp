@@ -41,4 +41,7 @@ data class UserSettings(
     /** The welcome tour and the first-run tips have been shown. */
     val tourSeen: Boolean = false,
     val firstRunTipsSeen: Boolean = false,
+
+    /** The player has dashed at least once; until then a hint by the Dash button explains it. */
+    val dashLearned: Boolean = false,
 )

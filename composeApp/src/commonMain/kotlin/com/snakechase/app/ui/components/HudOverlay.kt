@@ -211,19 +211,51 @@ fun HudOverlay(
         // Bottom-right: dash.
         if (onDashClick != null) {
             val ready = state.player.dashCooldownMs <= 0L
-            ArcadePressable(
-                onClick = onDashClick,
-                fill = if (ready) Sky else CreamShade,
-                enabled = ready,
-                shape = RoundedCornerShape(18.dp),
-                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 6.dp, bottom = 8.dp),
+            Column(
+                Modifier.align(Alignment.BottomEnd).padding(end = 6.dp, bottom = 8.dp),
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Row(Modifier.padding(horizontal = 16.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    ArcadeIconView(ArcadeIcon.Bolt, size = 18.dp)
-                    Text(if (ready) "Dash" else "${(state.player.dashCooldownMs / 1000f).toFixed(1)}s", style = displayStyle(16.sp))
+                // Until the player has dashed once, a snake closing in brings up what Dash is for.
+                if (ready && !state.settings.dashLearned && snakeCloseTo(state)) {
+                    DashHint()
+                }
+                ArcadePressable(
+                    onClick = onDashClick,
+                    fill = if (ready) Sky else CreamShade,
+                    enabled = ready,
+                    shape = RoundedCornerShape(18.dp),
+                ) {
+                    Row(Modifier.padding(horizontal = 16.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        ArcadeIconView(ArcadeIcon.Bolt, size = 18.dp)
+                        Text(if (ready) "Dash" else "${(state.player.dashCooldownMs / 1000f).toFixed(1)}s", style = displayStyle(16.sp))
+                    }
                 }
             }
         }
+    }
+}
+
+/** A snake's head is within [DASH_HINT_RANGE] of the orb: a moment when a dash would help. */
+private fun snakeCloseTo(state: GameState): Boolean {
+    val orb = state.player.position
+    return (listOfNotNull(state.primarySnake, state.splitSnake) + state.extraSnakes)
+        .any { !it.isStunned && it.headPosition.distanceTo(orb) < DASH_HINT_RANGE }
+}
+
+private const val DASH_HINT_RANGE = 140f
+
+/** The first-time hint above the Dash button: what it does, and the key for it on a keyboard. */
+@Composable
+private fun DashHint() {
+    HudChip(fill = Banana, padH = 10.dp) {
+        Text("Snake close? Dash!", style = displayStyle(14.sp, Ink))
+        Text(
+            if (com.snakechase.app.platform.isKeyboardPrimary) "A quick burst it can't catch (Space)" else "A quick burst it can't catch",
+            color = Ink.copy(alpha = 0.8f),
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Bold,
+        )
     }
 }
 
