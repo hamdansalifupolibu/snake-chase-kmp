@@ -26,7 +26,20 @@ jobs:
         run: ./gradlew :composeApp:ktlintCheck
 
       - name: Run Common Multiplatform Unit Tests
-        run: ./gradlew :composeApp:allTests
+        run: ./gradlew :composeApp:allTests --continue
+
+      # Names each failing test as an annotation, readable on the run page without opening the log.
+      - name: Report failing tests
+        if: failure()
+        run: |
+          python3 - <<'EOF'
+          import glob, xml.etree.ElementTree as ET
+          for path in glob.glob('composeApp/build/test-results/**/*.xml', recursive=True):
+              for case in ET.parse(path).getroot().iter('testcase'):
+                  for bad in list(case.findall('failure')) + list(case.findall('error')):
+                      msg = (bad.get('message') or '').replace('\n', ' ')[:300]
+                      print(f"::error::{path.split('/')[3]} {case.get('classname')}.{case.get('name')}: {msg}")
+          EOF
 
       - name: Build Android Debug APK
         run: ./gradlew :composeApp:assembleDebug
