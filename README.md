@@ -320,5 +320,10 @@ over REST · ktlint. More detail: [architecture](ARCHITECTURE.md),
 ## Credits & licence
 
 Created by **Hamdan Salifu Polibu** for the Kotlin Multiplatform Contest.
+Built with **[Claude Code](https://claude.com/claude-code)**, Anthropic's AI coding assistant, the kind of
+AI-assisted workflow the contest's [KMP starter kit](https://kotlinfoundation.org/news/introducing-the-kmp-contest-starter-kit/)
+is made for. The idea, the game design and every decision are mine: I directed the work, play-tested each
+build on real phones, browsers and desktops, and chose every fix; Claude Code helped write, test and review
+the code. Details in [CREDITS.md](CREDITS.md#ai-assistance).
 Music and sound credits (all CC0 third-party audio): [CREDITS.md](CREDITS.md).
 Licensed under the [Apache License 2.0](LICENSE).

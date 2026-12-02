@@ -32,6 +32,16 @@ The optional **meme roasts** (`meme_*.mp3`, Settings → Meme roasts) are short 
 from the original game. Their copyright is not confirmed; they are planned to be replaced with
 original or CC0 recordings before a store release.
 
+## AI assistance
+
+Snake Chase was built with **Claude Code**, Anthropic's AI coding assistant (https://claude.com/claude-code).
+Hamdan came up with the game, designed its worlds, rules and look, and directed every step: what to build,
+how it should feel, and what to fix after play-testing each build on Android, desktop and the web. Claude
+Code helped turn those decisions into Kotlin: writing and refactoring code, adding the 158 tests, setting up
+CI and the release builds, and tracking down bugs the play-tests found. Every change was reviewed, run
+and kept or rejected by Hamdan. The commit history shows this: commits made with Claude Code carry a
+`Co-Authored-By: Claude` line.
+
 ## Code and tools
 
 Kotlin, Compose Multiplatform, Ktor, Koin, kotlinx libraries, multiplatform-settings, Firebase;
