@@ -2,16 +2,16 @@
 
 Snake Chase started on my dad's "yam phone", the Nokia feature phone we call that in Ghana. I loved
 steering that pixel snake around its tiny screen. I lost my dad when I was 13, and that game is one
-of the memories I still carry of him. For millions of people, Snake was the first game they ever
-played on a phone. So I asked what it would feel like on the devices we use today.
+of the memories I still carry of him. For millions of people, Snake was their first phone
+game. So I asked how it would feel on today's devices.
 
 I'm a Computer Science and Engineering student at the University of Mines and Technology, Ghana. I
 had built software with React, React Native and Python, and I wrote my first Kotlin for this contest
 last year. Snake Chase is where I took Kotlin Multiplatform further.
 
 I didn't just rebuild Snake. I turned it around. You are a glowing orb, and the snake is hunting
-you. You survive, graze past it for points, and clear five hand-painted worlds. In a 1v1 duel the
-roles flip every round, even when one player is on a phone and the other is in a browser.
+you. Survive, graze past it for points, and clear five hand-painted worlds. In a 1v1 duel the
+roles flip every round, even with one player on a phone and the other in a browser.
 
 About 95% of the code lives in commonMain and runs on Android, desktop and the web through
 Kotlin/Wasm. The game engine is a pure function from state and input to the next state, so the same
