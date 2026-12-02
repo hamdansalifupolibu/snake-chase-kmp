@@ -13,17 +13,17 @@ past it for points, and clear five hand-painted worlds. Or duel a friend live:
 
 ### ▶ Play it now in your browser: **https://snake-chase01.web.app**
 
-### ⬇ Or install it: Snake Chase v1.0.0
+### ⬇ Or install it: Snake Chase v1.0.1
 
 | Platform | Download | Install |
 | --- | --- | --- |
-| 🤖 **Android** 7.0+ | [**SnakeChase-1.0.0-android.apk**](https://github.com/hamdansalifupolibu/snake-chase-kmp/releases/download/v1.0.0/SnakeChase-1.0.0-android.apk) (28 MB) | Open it on the phone and allow installing from this source. |
-| 🪟 **Windows** 10/11 | [**SnakeChase-1.0.0-windows.msi**](https://github.com/hamdansalifupolibu/snake-chase-kmp/releases/download/v1.0.0/SnakeChase-1.0.0-windows.msi) (86 MB) | Double-click. No admin needed. If SmartScreen warns: *More info → Run anyway*. |
-| 🍎 **macOS** (Apple Silicon) | [**SnakeChase-1.0.0-macos.dmg**](https://github.com/hamdansalifupolibu/snake-chase-kmp/releases/download/v1.0.0/SnakeChase-1.0.0-macos.dmg) (96 MB) | Drag to Applications, then the first time *right-click → Open*. |
-| 🐧 **Linux** (Debian/Ubuntu) | [**SnakeChase-1.0.0-linux.deb**](https://github.com/hamdansalifupolibu/snake-chase-kmp/releases/download/v1.0.0/SnakeChase-1.0.0-linux.deb) (80 MB) | `sudo apt install ./SnakeChase-1.0.0-linux.deb` |
+| 🤖 **Android** 7.0+ | [**SnakeChase-1.0.1-android.apk**](https://github.com/hamdansalifupolibu/snake-chase-kmp/releases/download/v1.0.1/SnakeChase-1.0.1-android.apk) (28 MB) | Open it on the phone and allow installing from this source. |
+| 🪟 **Windows** 10/11 | [**SnakeChase-1.0.1-windows.msi**](https://github.com/hamdansalifupolibu/snake-chase-kmp/releases/download/v1.0.1/SnakeChase-1.0.1-windows.msi) (about 120 MB) | Double-click. No admin needed. If SmartScreen warns: *More info → Run anyway*. |
+| 🍎 **macOS** (Apple Silicon) | [**SnakeChase-1.0.1-macos.dmg**](https://github.com/hamdansalifupolibu/snake-chase-kmp/releases/download/v1.0.1/SnakeChase-1.0.1-macos.dmg) (about 130 MB) | Drag to Applications, then the first time *right-click → Open*. |
+| 🐧 **Linux** (Debian/Ubuntu) | [**SnakeChase-1.0.1-linux.deb**](https://github.com/hamdansalifupolibu/snake-chase-kmp/releases/download/v1.0.1/SnakeChase-1.0.1-linux.deb) (about 115 MB) | `sudo apt install ./SnakeChase-1.0.1-linux.deb` |
 | 📱 **iPhone / iPad** | Play the [web version](https://snake-chase01.web.app) in Safari | The shared code also compiles for iOS (checked in CI on every push). |
 
-<sub>All files and release notes: [Releases → v1.0.0](../../releases/tag/v1.0.0). Judge edition: everything is unlocked, and the ⚖ button (top right of the menu) opens the judge tools.</sub>
+<sub>All files and release notes: [Releases → v1.0.1](../../releases/tag/v1.0.1). Judge edition: everything is unlocked, and the ⚖ button (top right of the menu) opens the judge tools.</sub>
 
 📄 **Read:** [Essay](ESSAY.md) · [Devlog](DEVLOG.md) · [Architecture](ARCHITECTURE.md) ·
 [Technical decisions](TECH_DECISIONS.md) · [Credits](CREDITS.md)

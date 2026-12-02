@@ -234,6 +234,10 @@ compose.desktop {
             description = "Snake Chase: you're the food. Outrun snakes that read your moves."
             copyright = "© 2026 Hamdan Salifu Polibu"
             vendor = "Hamdan Salifu Polibu"
+            // Ship the whole Java runtime. The trimmed default left out modules the app needs at run
+            // time (java.net.http for Ktor's Java engine, java.prefs for saved settings), which only
+            // showed up as a crash in the installed app, never in `run` or the tests.
+            includeAllModules = true
 
             windows {
                 iconFile.set(project.file("icons/snakechase.ico"))
