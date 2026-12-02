@@ -53,6 +53,8 @@ fun App() {
                 .windowInsetsPadding(WindowInsets.safeDrawing),
             color = BaseNavy,
         ) {
+            // First in the tree, so the root owns the artwork downloads (see KeepLevelArtLoaded).
+            com.snakechase.app.ui.components.KeepLevelArtLoaded()
             val viewModel = koinViewModel<GameViewModel>()
             val audioManager = koinInject<AudioManager>()
             val hapticsManager = koinInject<HapticsManager>()

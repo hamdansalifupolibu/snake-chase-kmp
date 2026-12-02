@@ -46,6 +46,21 @@ fun levelArt(levelId: Int): DrawableResource = when (levelId) {
 }
 
 /**
+ * Starts loading every level's artwork from the app root, which never leaves the screen.
+ *
+ * On the web, images load asynchronously and the resource cache shares one download between
+ * everyone asking for the same picture, run in the scope of whoever asked first. If that was the
+ * launch screen (which shows Level 1's painting), its fade-out cancelled the shared download and
+ * the Level 1 card stayed blank until the menu was rebuilt. Asking first from the root means the
+ * download is never cancelled. On desktop and Android images load synchronously, so this simply
+ * warms the cache.
+ */
+@Composable
+fun KeepLevelArtLoaded() {
+    for (id in 1..5) painterResource(levelArt(id))
+}
+
+/**
  * A level's world: its painted artwork brought to life with an animated layer made for it
  * (neon rain, glowing spores, bubbles and jellyfish, snowfall and aurora, rising embers).
  * The same backdrop paints the level card, the menu behind it and the arena itself.

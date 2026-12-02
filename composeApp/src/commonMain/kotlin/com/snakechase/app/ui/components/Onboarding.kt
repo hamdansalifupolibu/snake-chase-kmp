@@ -10,15 +10,20 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,6 +38,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.snakechase.app.platform.isKeyboardPrimary
@@ -89,29 +95,68 @@ fun BoxScope.WelcomeTour(onDone: () -> Unit) {
     val card = tour[step]
     Box(Modifier.fillMaxSize().background(Ink.copy(alpha = 0.72f)))
     if (step == tour.lastIndex) PointingArrow(Modifier.align(Alignment.TopEnd).padding(top = 58.dp, end = 30.dp))
-    ArcadePanel(fill = Jungle, modifier = Modifier.align(Alignment.Center).padding(16.dp).widthIn(max = 460.dp)) {
-        Column(Modifier.padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    OnboardingCard(maxWidth = 460.dp) { compact ->
+        if (!compact) {
             Box(Modifier.size(54.dp).clip(CircleShape).background(Banana), contentAlignment = Alignment.Center) {
                 ArcadeIconView(card.icon, tint = Ink, size = 30.dp)
             }
-            OutlinedText(card.title, displayStyle(28.sp), fill = Banana, outlineWidth = 5.dp, shadow = 3.dp)
-            Text(card.body, color = Cream, fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                tour.indices.forEach { i ->
-                    Box(Modifier.size(if (i == step) 10.dp else 7.dp).clip(CircleShape).background(if (i == step) Lime else Cream.copy(alpha = 0.3f)))
-                }
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                ArcadeButton("Skip", fill = Cream, onClick = onDone, modifier = Modifier.weight(1f))
-                ArcadeButton(
-                    if (step == tour.lastIndex) "Let's play" else "Next",
-                    fill = Lime,
-                    onClick = { if (step == tour.lastIndex) onDone() else step++ },
-                    modifier = Modifier.weight(1f),
-                )
+        }
+        OutlinedText(card.title, displayStyle(if (compact) 22.sp else 28.sp), fill = Banana, outlineWidth = 5.dp, shadow = 3.dp)
+        ScrollingText(compact) {
+            Text(card.body, color = Cream, fontSize = if (compact) 13.sp else 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            tour.indices.forEach { i ->
+                Box(Modifier.size(if (i == step) 10.dp else 7.dp).clip(CircleShape).background(if (i == step) Lime else Cream.copy(alpha = 0.3f)))
             }
         }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            ArcadeButton("Skip", fill = Cream, onClick = onDone, modifier = Modifier.weight(1f))
+            ArcadeButton(
+                if (step == tour.lastIndex) "Let's play" else "Next",
+                fill = Lime,
+                onClick = { if (step == tour.lastIndex) onDone() else step++ },
+                modifier = Modifier.weight(1f),
+            )
+        }
     }
+}
+
+/** Short screens (a phone held sideways is about 360 dp tall) get a tighter card. */
+private val COMPACT_HEIGHT = 500.dp
+
+/**
+ * A centred onboarding card that always fits the screen. Its height is capped to the space
+ * available; only the text (see [ScrollingText]) shrinks and scrolls, so the buttons at the
+ * bottom stay whole and readable even on a landscape phone.
+ */
+@Composable
+private fun BoxScope.OnboardingCard(maxWidth: Dp, content: @Composable ColumnScope.(compact: Boolean) -> Unit) {
+    BoxWithConstraints(Modifier.matchParentSize(), contentAlignment = Alignment.Center) {
+        val compact = this.maxHeight < COMPACT_HEIGHT
+        val margin = if (compact) 8.dp else 16.dp
+        ArcadePanel(
+            fill = Jungle,
+            modifier = Modifier.padding(margin).widthIn(max = maxWidth).heightIn(max = this.maxHeight - margin * 2),
+        ) {
+            Column(
+                Modifier.padding(if (compact) 14.dp else 22.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 12.dp),
+            ) { content(compact) }
+        }
+    }
+}
+
+/** The part of an onboarding card that gives way when space runs out: it shrinks and scrolls. */
+@Composable
+private fun ColumnScope.ScrollingText(compact: Boolean, content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 10.dp),
+        content = content,
+    )
 }
 
 /** A bouncing arrow pointing up-right, at the judge button. */
@@ -144,14 +189,15 @@ private fun PointingArrow(modifier: Modifier) {
 @Composable
 fun BoxScope.FirstRunTips(onStart: () -> Unit) {
     Box(Modifier.fillMaxSize().background(Ink.copy(alpha = 0.55f)))
-    ArcadePanel(fill = Jungle, modifier = Modifier.align(Alignment.Center).padding(16.dp).widthIn(max = 440.dp)) {
-        Column(Modifier.padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            OutlinedText("You're the food: run!", displayStyle(26.sp), fill = Banana, outlineWidth = 5.dp, shadow = 3.dp)
-            Text("Keep away from the snake's head until the clock runs out.", color = Cream, fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-            Text(steerHint, color = Lime, fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-            Text(dashHint, color = Banana, fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+    OnboardingCard(maxWidth = 440.dp) { compact ->
+        OutlinedText("You're the food: run!", displayStyle(if (compact) 21.sp else 26.sp), fill = Banana, outlineWidth = 5.dp, shadow = 3.dp)
+        ScrollingText(compact) {
+            val small = if (compact) 13.sp else 14.sp
+            Text("Keep away from the snake's head until the clock runs out.", color = Cream, fontSize = if (compact) 13.sp else 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            Text(steerHint, color = Lime, fontSize = small, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            Text(dashHint, color = Banana, fontSize = small, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
             Text("Close calls score big. Glowing orbs are power-ups.", color = Cream.copy(alpha = 0.8f), fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-            ArcadeButton("Start", icon = ArcadeIcon.Play, fill = Lime, onClick = onStart, modifier = Modifier.fillMaxWidth())
         }
+        ArcadeButton("Start", icon = ArcadeIcon.Play, fill = Lime, onClick = onStart, modifier = Modifier.fillMaxWidth())
     }
 }
