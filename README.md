@@ -18,9 +18,9 @@ past it for points, and clear five hand-painted worlds. Or duel a friend live:
 | Platform | Download | Install |
 | --- | --- | --- |
 | 🤖 **Android** 7.0+ | [**SnakeChase-1.0.1-android.apk**](https://github.com/hamdansalifupolibu/snake-chase-kmp/releases/download/v1.0.1/SnakeChase-1.0.1-android.apk) (28 MB) | Open it on the phone and allow installing from this source. |
-| 🪟 **Windows** 10/11 | [**SnakeChase-1.0.1-windows.msi**](https://github.com/hamdansalifupolibu/snake-chase-kmp/releases/download/v1.0.1/SnakeChase-1.0.1-windows.msi) (about 120 MB) | Double-click. No admin needed. If SmartScreen warns: *More info → Run anyway*. |
-| 🍎 **macOS** (Apple Silicon) | [**SnakeChase-1.0.1-macos.dmg**](https://github.com/hamdansalifupolibu/snake-chase-kmp/releases/download/v1.0.1/SnakeChase-1.0.1-macos.dmg) (about 130 MB) | Drag to Applications, then the first time *right-click → Open*. |
-| 🐧 **Linux** (Debian/Ubuntu) | [**SnakeChase-1.0.1-linux.deb**](https://github.com/hamdansalifupolibu/snake-chase-kmp/releases/download/v1.0.1/SnakeChase-1.0.1-linux.deb) (about 115 MB) | `sudo apt install ./SnakeChase-1.0.1-linux.deb` |
+| 🪟 **Windows** 10/11 | [**SnakeChase-1.0.1-windows.msi**](https://github.com/hamdansalifupolibu/snake-chase-kmp/releases/download/v1.0.1/SnakeChase-1.0.1-windows.msi) (118 MB) | Double-click. No admin needed. If SmartScreen warns: *More info → Run anyway*. |
+| 🍎 **macOS** (Apple Silicon) | [**SnakeChase-1.0.1-macos.dmg**](https://github.com/hamdansalifupolibu/snake-chase-kmp/releases/download/v1.0.1/SnakeChase-1.0.1-macos.dmg) (129 MB) | Drag to Applications, then the first time *right-click → Open*. |
+| 🐧 **Linux** (Debian/Ubuntu) | [**SnakeChase-1.0.1-linux.deb**](https://github.com/hamdansalifupolibu/snake-chase-kmp/releases/download/v1.0.1/SnakeChase-1.0.1-linux.deb) (99 MB) | `sudo apt install ./SnakeChase-1.0.1-linux.deb` |
 | 📱 **iPhone / iPad** | Play the [web version](https://snake-chase01.web.app) in Safari | The shared code also compiles for iOS (checked in CI on every push). |
 
 <sub>All files and release notes: [Releases → v1.0.1](../../releases/tag/v1.0.1). Judge edition: everything is unlocked, and the ⚖ button (top right of the menu) opens the judge tools.</sub>

@@ -21,25 +21,21 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
-import org.jetbrains.compose.resources.DrawableResource
-import snakechase.composeapp.generated.resources.Res
-import snakechase.composeapp.generated.resources.bg_landing
-import snakechase.composeapp.generated.resources.bg_level2
-import snakechase.composeapp.generated.resources.bg_level3
-import snakechase.composeapp.generated.resources.bg_level4
-import snakechase.composeapp.generated.resources.bg_level5
 import kotlin.math.PI
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.sin
 
-/** Each level's painted artwork. */
-fun levelArt(levelId: Int): DrawableResource = when (levelId) {
-    2 -> Res.drawable.bg_level2
-    3 -> Res.drawable.bg_level3
-    4 -> Res.drawable.bg_level4
-    5 -> Res.drawable.bg_level5
-    else -> Res.drawable.bg_landing
+/**
+ * Each level's painted artwork, as a path under composeResources. Read directly (no screen or
+ * locale lookup): the paintings have no density or language variants.
+ */
+fun levelArtPath(levelId: Int): String = "drawable/" + when (levelId) {
+    2 -> "bg_level2.jpg"
+    3 -> "bg_level3.jpg"
+    4 -> "bg_level4.jpg"
+    5 -> "bg_level5.jpg"
+    else -> "bg_landing.jpg"
 }
 
 /**

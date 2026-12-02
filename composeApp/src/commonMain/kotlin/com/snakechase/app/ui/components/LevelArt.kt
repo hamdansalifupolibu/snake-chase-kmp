@@ -24,11 +24,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
-import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.decodeToImageBitmap
-import org.jetbrains.compose.resources.getDrawableResourceBytes
-import org.jetbrains.compose.resources.getSystemResourceEnvironment
+import snakechase.composeapp.generated.resources.Res
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
@@ -52,6 +50,10 @@ object LevelArt {
     /** Decoding a large painting is heavy; two at a time keeps phones and the browser responsive. */
     private val decodeSlots = Semaphore(2)
 
+    /** The most recent loading failure, kept for diagnostics (tests report it). */
+    internal var lastError: Throwable? = null
+        private set
+
     /** Paintings loaded so far, keyed by level id (1..5). */
     val loaded: StateFlow<Map<Int, ImageBitmap>> = bitmaps.asStateFlow()
 
@@ -67,11 +69,12 @@ object LevelArt {
         var attempt = 0
         while (levelId !in bitmaps.value) {
             try {
-                val bitmap = decodeSlots.withPermit { decode(levelArt(levelId)) }
+                val bitmap = decodeSlots.withPermit { decode(levelArtPath(levelId)) }
                 bitmaps.update { it + (levelId to bitmap) }
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: Throwable) {
+            } catch (e: Throwable) {
+                lastError = e
                 // A failed fetch (flaky mobile data, offline for a moment) is tried again,
                 // waiting a little longer each time: 0.5 s, 1 s, 2 s, ... up to 15 s.
                 delay(retryDelayMs(attempt++))
@@ -79,8 +82,10 @@ object LevelArt {
         }
     }
 
+    // Res.readBytes reads the file directly. getDrawableResourceBytes would first ask the system
+    // for the screen's density, which throws on a machine without a display (CI test runners).
     @OptIn(ExperimentalResourceApi::class)
-    private suspend fun decode(resource: DrawableResource): ImageBitmap = getDrawableResourceBytes(getSystemResourceEnvironment(), resource).decodeToImageBitmap()
+    private suspend fun decode(path: String): ImageBitmap = Res.readBytes(path).decodeToImageBitmap()
 
     internal fun retryDelayMs(attempt: Int): Long = (500L shl attempt.coerceAtMost(5)).coerceAtMost(15_000L)
 }

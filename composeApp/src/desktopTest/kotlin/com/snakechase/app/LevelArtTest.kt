@@ -3,17 +3,19 @@ package com.snakechase.app
 import com.snakechase.app.ui.components.LevelArt
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.test.fail
 
 /** The five level paintings load once, at their own size, for every screen to share. */
 class LevelArtTest {
     @Test
     fun allFivePaintingsLoad_atTheirNaturalSize() = runBlocking {
         LevelArt.preload()
-        val art = withTimeout(20_000) { LevelArt.loaded.first { it.size == LevelArt.COUNT } }
+        val art = withTimeoutOrNull(20_000) { LevelArt.loaded.first { it.size == LevelArt.COUNT } }
+            ?: fail("paintings did not load; last error: ${LevelArt.lastError}")
 
         assertEquals((1..5).toSet(), art.keys)
         art.forEach { (id, bitmap) ->
