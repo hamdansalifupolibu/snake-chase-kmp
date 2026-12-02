@@ -4,11 +4,9 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.media.SoundPool
-import android.os.Handler
-import android.os.Looper
 import com.snakechase.app.domain.model.SoundId
 
-/** Android: SoundPool for effects and roasts, MediaPlayer for music, all from [SoundBank]'s files. */
+/** Android: SoundPool for effects, MediaPlayer for music, all from [SoundBank]'s files. */
 actual class AudioManager(private val context: Context) {
     private val soundPool: SoundPool = SoundPool.Builder()
         .setMaxStreams(10)
@@ -20,14 +18,11 @@ actual class AudioManager(private val context: Context) {
         )
         .build()
     private val loaded = mutableMapOf<String, Int>()
-    private val main = Handler(Looper.getMainLooper())
     private var bgmPlayer: MediaPlayer? = null
     private var bgmFile: String? = null
     private var sfxVol = 1.0f
     private var bgmVol = 0.75f
     private var isMuted = false
-    private var lastMeme: SoundBank.Meme? = null
-    private var roastStream = 0
 
     init {
         SoundBank.sfxFiles.forEach { file -> runCatching { loaded[file] = soundPool.load(context.assets.openFd(assetPath(file)), 1) } }
@@ -44,30 +39,6 @@ actual class AudioManager(private val context: Context) {
     }
 
     actual fun playSfx(soundId: SoundId) = playSfx(soundId, 1.0f)
-
-    actual fun playMemeRoast(): String? {
-        if (isMuted || sfxVol <= 0f) return null
-        val meme = SoundBank.nextMeme(lastMeme)
-        val id = loaded[meme.file] ?: return null
-        lastMeme = meme
-        val v = sfxVol * SoundBank.gain(meme.file)
-        roastStream = soundPool.play(id, v, v, 2, 0, 1f)
-        return meme.caption
-    }
-
-    actual fun stopMemeRoast() {
-        val stream = roastStream.takeIf { it != 0 } ?: return
-        roastStream = 0
-        // Short fade instead of a hard cut.
-        val steps = 6
-        for (i in 1..steps) {
-            main.postDelayed({
-                val v = sfxVol * (1f - i / steps.toFloat())
-                soundPool.setVolume(stream, v, v)
-                if (i == steps) soundPool.stop(stream)
-            }, i * 50L)
-        }
-    }
 
     actual fun playBgm(levelId: Int) {
         if (isMuted || bgmVol <= 0f) return

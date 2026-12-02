@@ -21,7 +21,7 @@ import kotlin.math.sin
  * creatures. Mechanics may repeat between worlds (a wall, a spinning bar, a falling hazard),
  * but each world draws them in its own material, so nothing looks borrowed from another world.
  *
- * Level 1 (Neon Drift) owns the original neon look; the other worlds are drawn here.
+ * Level 1 (Neon Drift) keeps the draft's neon look; the other worlds are drawn here.
  */
 enum class WorldStyle {
     NEON,

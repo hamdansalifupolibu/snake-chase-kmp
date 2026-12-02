@@ -5,7 +5,7 @@ import com.snakechase.app.domain.model.Vec2
 
 /**
  * ❄️ Level 4: Crystal Tundra (Glacial Spire & Isopod Shallows)
- * Reconstructed 1:1 from original web engine specifications (`main.js` lines 1094–1545).
+ * Layout carried over from my JavaScript draft (`main.js` lines 1094–1545), rewritten in Kotlin.
  *
  * Distinct mechanics:
  *  - 6 Sub-Stages (Polar Hush -> Isopod Shallows -> Ice Drift -> Gleam Field -> Glacier Twin -> Crevasse Maze)

@@ -33,7 +33,7 @@ private val Glow = Color(0xFF4FA8FF)
 private val GlowCore = Color(0xFFE9F6FF)
 
 /**
- * What you see the moment the app opens: the original Snake Chase painting, the logo, and a
+ * What you see the moment the app opens: the Snake Chase painting, the logo, and a
  * loader of glowing beads that ripple like the painting's snake. Shown briefly, then it fades
  * into the menu (see App.kt).
  */

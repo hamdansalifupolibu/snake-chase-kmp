@@ -13,17 +13,17 @@ past it for points, and clear five hand-painted worlds. Or duel a friend live:
 
 ### ▶ Play it now in your browser: **https://snake-chase01.web.app**
 
-### ⬇ Or install it: Snake Chase v1.0.1
+### ⬇ Or install it: Snake Chase v1.0.2
 
 | Platform | Download | Install |
 | --- | --- | --- |
-| 🤖 **Android** 7.0+ | [**SnakeChase-1.0.1-android.apk**](https://github.com/hamdansalifupolibu/snake-chase-kmp/releases/download/v1.0.1/SnakeChase-1.0.1-android.apk) (28 MB) | Open it on the phone and allow installing from this source. |
-| 🪟 **Windows** 10/11 | [**SnakeChase-1.0.1-windows.msi**](https://github.com/hamdansalifupolibu/snake-chase-kmp/releases/download/v1.0.1/SnakeChase-1.0.1-windows.msi) (118 MB) | Double-click. No admin needed. If SmartScreen warns: *More info → Run anyway*. |
-| 🍎 **macOS** (Apple Silicon) | [**SnakeChase-1.0.1-macos.dmg**](https://github.com/hamdansalifupolibu/snake-chase-kmp/releases/download/v1.0.1/SnakeChase-1.0.1-macos.dmg) (129 MB) | Drag to Applications, then the first time *right-click → Open*. |
-| 🐧 **Linux** (Debian/Ubuntu) | [**SnakeChase-1.0.1-linux.deb**](https://github.com/hamdansalifupolibu/snake-chase-kmp/releases/download/v1.0.1/SnakeChase-1.0.1-linux.deb) (99 MB) | `sudo apt install ./SnakeChase-1.0.1-linux.deb` |
+| 🤖 **Android** 7.0+ | [**SnakeChase-1.0.2-android.apk**](https://github.com/hamdansalifupolibu/snake-chase-kmp/releases/download/v1.0.2/SnakeChase-1.0.2-android.apk) (28 MB) | Open it on the phone and allow installing from this source. |
+| 🪟 **Windows** 10/11 | [**SnakeChase-1.0.2-windows.msi**](https://github.com/hamdansalifupolibu/snake-chase-kmp/releases/download/v1.0.2/SnakeChase-1.0.2-windows.msi) (118 MB) | Double-click. No admin needed. If SmartScreen warns: *More info → Run anyway*. |
+| 🍎 **macOS** (Apple Silicon) | [**SnakeChase-1.0.2-macos.dmg**](https://github.com/hamdansalifupolibu/snake-chase-kmp/releases/download/v1.0.2/SnakeChase-1.0.2-macos.dmg) (129 MB) | Drag to Applications, then the first time *right-click → Open*. |
+| 🐧 **Linux** (Debian/Ubuntu) | [**SnakeChase-1.0.2-linux.deb**](https://github.com/hamdansalifupolibu/snake-chase-kmp/releases/download/v1.0.2/SnakeChase-1.0.2-linux.deb) (99 MB) | `sudo apt install ./SnakeChase-1.0.2-linux.deb` |
 | 📱 **iPhone / iPad** | Play the [web version](https://snake-chase01.web.app) in Safari | The shared code also compiles for iOS (checked in CI on every push). |
 
-<sub>All files and release notes: [Releases → v1.0.1](../../releases/tag/v1.0.1). Judge edition: everything is unlocked, and the ⚖ button (top right of the menu) opens the judge tools.</sub>
+<sub>All files and release notes: [Releases → v1.0.2](../../releases/tag/v1.0.2). Judge edition: everything is unlocked, and the ⚖ button (top right of the menu) opens the judge tools.</sub>
 
 📄 **Read:** [Essay](ESSAY.md) · [Devlog](DEVLOG.md) · [Architecture](ARCHITECTURE.md) ·
 [Technical decisions](TECH_DECISIONS.md) · [Credits](CREDITS.md)
@@ -118,7 +118,7 @@ highlights on all three platforms.
 4. **Change your look.** Open the skin shop (palette icon), pick a snake on **Snakes** and an orb on
    **Orbs**, then start a stage to see them in play.
 5. **Settings (gear icon).** Touch drag or joystick, left or right thumb, music and sound volume,
-   vibration, difficulty, particle quality and meme roasts. Best tried on a phone.
+   vibration, difficulty and particle quality. Best tried on a phone.
 6. **Duel across devices (the highlight).** On one device: **1v1 Duel → Friend invite → Host**. On
    another (phone, browser or desktop): **Join** with the room code. You get a synced 3-2-1, three
    rounds with roles flipping (the hunter becomes the hunted), pause (10 seconds to come back),
@@ -191,12 +191,11 @@ Every live duel has a synced countdown, pause with a 10-second return window, qu
   back.
 - **Welcome tour** on first open, and one tip card before your first run (it shows the controls for
   your device), so new players and judges know where everything is.
-- Per-world music and original sound effects ([credits](CREDITS.md)), haptics, screen shake,
-  and optional meme roasts after every third loss.
+- Per-world music and sound effects ([credits](CREDITS.md)), haptics and screen shake.
 - Controls for everyone: mouse, touch, keyboard, or an on-screen thumbstick on the left or right
   thumb, for left- and right-handed players, in every mode (levels, Vs AI, online and friend duels).
-- Settings: music and sound volumes, vibration, difficulty, Ultra particles or battery saver, meme
-  roasts on or off, and a full progress reset.
+- Settings: music and sound volumes, vibration, difficulty, Ultra particles or battery saver, and a
+  full progress reset.
 - Offline-aware: an offline banner, online modes clearly marked, and results queued for upload.
 
 <table>

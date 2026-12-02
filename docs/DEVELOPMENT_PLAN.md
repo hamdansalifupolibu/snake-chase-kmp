@@ -98,7 +98,7 @@ A minimal but real game: one snake, no obstacles, no levels beyond 1, no HUD. Bu
 ---
 
 ### Phase 5 — Visual Polish (Week 5)
-**Goal: The game looks as good as the JS version.**
+**Goal: The game looks as good as the JS draft.**
 
 #### Tasks
 - [ ] `SnakeRenderer.kt` — radial-gradient body segments, energy link lines, head glow, coral flash on near-miss, eye lights

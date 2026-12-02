@@ -234,8 +234,6 @@ data class GameState(
     val showLeaderboardOverlay: Boolean = false,
     val showBestiaryOverlay: Boolean = false,
     val showSkinSelectOverlay: Boolean = false,
-    val lastRoastMeme: String? = null,
-    val deathsSinceLastRoast: Int = 0,
     // ── Phase 1: Victory & Retention ──────────────────────────────────────────
     /** Result populated when phase = LEVEL_VICTORY. */
     val levelResult: LevelResult? = null,

@@ -6,7 +6,7 @@ import com.snakechase.app.domain.model.Vec2
 
 /**
  * 🔥 Level 5: Crucible Core (Molten Volcanic Forge)
- * Reconstructed 1:1 from original web engine specifications (`main.js` lines 1546–1892).
+ * Layout carried over from my JavaScript draft (`main.js` lines 1546–1892), rewritten in Kotlin.
  *
  * Distinct mechanics:
  *  - 5 Sub-Stages (Ignition -> Cracked Ground -> Ember Storm -> Serpent Rage -> Final Eruption)

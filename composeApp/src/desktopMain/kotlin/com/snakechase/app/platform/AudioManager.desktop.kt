@@ -29,8 +29,6 @@ actual class AudioManager {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Pcm>?) = size > 2
     }
     private var bgmFile: String? = null
-    private var roastClip: Clip? = null
-    private var lastMeme: SoundBank.Meme? = null
     private var sfxVol = 1.0f
     private var bgmVol = 0.75f
     private var muted = false
@@ -79,27 +77,6 @@ actual class AudioManager {
         if (muted || sfxVol <= 0f) return
         val file = SoundBank.sfxFile(soundId)
         worker.execute { playOnce(file, pitch, sfxVol * SoundBank.gain(file)) }
-    }
-
-    actual fun playMemeRoast(): String? {
-        if (muted || sfxVol <= 0f) return null
-        val meme = SoundBank.nextMeme(lastMeme)
-        lastMeme = meme
-        worker.execute { roastClip = playOnce(meme.file, 1f, sfxVol * SoundBank.gain(meme.file)) }
-        return meme.caption
-    }
-
-    actual fun stopMemeRoast() {
-        worker.execute {
-            val clip = roastClip ?: return@execute
-            roastClip = null
-            // Short fade instead of a hard cut.
-            for (i in 1..6) {
-                setGain(clip, sfxVol * (1f - i / 6f))
-                Thread.sleep(45)
-            }
-            clip.stop()
-        }
     }
 
     actual fun playBgm(levelId: Int) {

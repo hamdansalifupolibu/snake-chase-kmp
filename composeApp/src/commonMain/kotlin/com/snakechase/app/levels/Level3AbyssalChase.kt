@@ -5,7 +5,7 @@ import com.snakechase.app.domain.model.Vec2
 
 /**
  * 🌊 Level 3: Abyssal Chase (Deep Ocean Trench)
- * Reconstructed 1:1 from original web engine specifications (`main.js` lines 691–1093).
+ * Layout carried over from my JavaScript draft (`main.js` lines 691–1093), rewritten in Kotlin.
  *
  * Distinct mechanics:
  *  - 7 Sub-Stages (Surface Drift -> Undertow -> Shark Curtain -> Dual Current -> Tangled Deep -> Cyclone -> Frenzy)

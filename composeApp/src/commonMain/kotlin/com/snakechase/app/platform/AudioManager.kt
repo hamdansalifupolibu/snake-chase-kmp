@@ -14,12 +14,6 @@ expect class AudioManager {
     fun setVolume(sfxVolume: Float, bgmVolume: Float)
     fun setMuted(muted: Boolean)
 
-    /** Plays a roast clip after a failed run; returns its caption (null when muted). */
-    fun playMemeRoast(): String?
-
-    /** Fades out a roast that is still playing (the player started again). */
-    fun stopMemeRoast()
-
     /** Gets a level's music ready ahead of time, so it starts the moment the level does. */
     fun preloadMusic(levelId: Int)
 }

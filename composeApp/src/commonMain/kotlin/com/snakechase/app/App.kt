@@ -228,7 +228,7 @@ fun App() {
                     // Phone browsers held upright: guide the player to turn the phone (web only).
                     RotateDeviceGuard()
 
-                    // Opening moment: the original painting, the logo and a bead loader, then fade in.
+                    // Opening moment: the Snake Chase painting, the logo and a bead loader, then fade in.
                     var showLaunch by remember { mutableStateOf(true) }
                     LaunchedEffect(Unit) {
                         // Stay up until the five level paintings are ready, so the menu opens complete;

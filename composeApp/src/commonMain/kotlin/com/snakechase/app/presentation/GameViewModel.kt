@@ -80,7 +80,6 @@ class GameViewModel(
         if (_state.value.phase != GamePhase.GAME_OVER || !lives.spend()) return
         reviveCheckpoint = null
         run = run.copy(revives = run.revives + 1)
-        audioManager.stopMemeRoast()
         audioManager.playSfx(SoundId.POWER_UP)
         hapticsManager.trigger(HapticStyle.HEAVY)
         latestInputPos = null
@@ -101,14 +100,12 @@ class GameViewModel(
             extraSnakes = checkpoint.extraSnakes.map(::stun),
             reviveHearts = 0,
             reviveOffered = false,
-            lastRoastMeme = null,
         )
         audioManager.playBgm(checkpoint.levelId)
     }
 
     private fun prepareRun(state: GameState): GameState {
         reviveCheckpoint = null
-        audioManager.stopMemeRoast()
         recentFrames.clear()
         _deathReplay.value = null
         // Fresh input for every start and restart: the orb waits at its spawn point until the
@@ -119,7 +116,7 @@ class GameViewModel(
         run = RunStats()
         bestToBeat = settingsRepository.bestScores.value[state.levelId] ?: 0
         bestAnnounced = false
-        return state.copy(lastRoastMeme = null)
+        return state
     }
 
     /** This run's numbers so far, for the orb skins earned by playing (see [OrbGoal]). */
@@ -461,21 +458,6 @@ class GameViewModel(
                         // Increment sub-stage deaths for progressive retry mechanic
                         val newSubStageDeaths = _state.value.subStageDeaths + 1
                         _state.update { it.copy(subStageDeaths = newSubStageDeaths) }
-
-                        // Meme roast (Settings → Meme roasts): a short clip mocks the failed run once the
-                        // slow-motion catch has played. It fades out as soon as the player goes again.
-                        // Only every MEME_EVERY_LOSSES-th loss, so it teases rather than nags.
-                        val lossesSinceRoast = _state.value.deathsSinceLastRoast + 1
-                        val roastNow = _state.value.settings.memeRoasts && lossesSinceRoast >= MEME_EVERY_LOSSES
-                        _state.update { it.copy(deathsSinceLastRoast = if (roastNow) 0 else lossesSinceRoast) }
-                        if (roastNow) {
-                            viewModelScope.launch {
-                                delay(DeathReplay.PLAYBACK_MS + ROAST_DELAY_MS)
-                                if (_state.value.phase != GamePhase.GAME_OVER) return@launch
-                                val roast = audioManager.playMemeRoast()
-                                _state.update { it.copy(lastRoastMeme = roast) }
-                            }
-                        }
                     }
                 }
             }
@@ -498,7 +480,6 @@ class GameViewModel(
             }
             is GameIntent.ReturnToMenu -> {
                 audioManager.stopBgm()
-                audioManager.stopMemeRoast()
                 _state.update { it.copy(phase = GamePhase.MENU, showSettingsOverlay = false, isDailyChallenge = false) }
             }
             is GameIntent.OpenSettings -> {
@@ -833,12 +814,6 @@ private const val JOYSTICK_TOP_SPEED = 430f
 /** A revive's protection: a short shield, and the snakes stunned a little longer than that. */
 private const val REVIVE_SHIELD_MS = 3_000L
 private const val REVIVE_STUN_MS = 2_000L
-
-/** Pause between the catch replay ending and the roast, so the crunch lands first. */
-private const val ROAST_DELAY_MS = 350L
-
-/** A meme roast plays on every third failed run. */
-private const val MEME_EVERY_LOSSES = 3
 
 /** A catch to replay: the last [FRAMES] frames of the run and where the bite happened. */
 data class DeathReplay(val frames: List<GameState>, val catchAt: Vec2) {

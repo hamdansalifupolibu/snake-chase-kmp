@@ -3,7 +3,6 @@ package com.snakechase.app.platform
 import com.snakechase.app.domain.model.SoundId
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import snakechase.composeapp.generated.resources.Res
-import kotlin.random.Random
 
 /**
  * Every sound in the game, in one place, shared by all platforms. Files live in
@@ -11,8 +10,6 @@ import kotlin.random.Random
  * Credits for every file are in CREDITS.md.
  */
 object SoundBank {
-    data class Meme(val file: String, val caption: String)
-
     /** Which file plays for each game event. The 3-2-1-GO countdown keeps its own beep. */
     fun sfxFile(id: SoundId): String = when (id) {
         SoundId.NEAR_MISS -> "near_miss_whoosh.wav"
@@ -29,7 +26,7 @@ object SoundBank {
         SoundId.ON_FIRE -> "kn_on_fire.wav"
         SoundId.STREAK_BROKEN -> "kn_streak_broken.wav"
         SoundId.POWER_UP -> "kn_powerup.wav"
-        // The original 3-2-1-GO sound, cut into its beep and its long GO so each lands on its number.
+        // The draft's 3-2-1-GO sound, cut into its beep and its long GO so each lands on its number.
         SoundId.COUNTDOWN_TICK -> "countdown_tick.wav"
         SoundId.COUNTDOWN_GO -> "countdown_go.wav"
         // Made for Snake Chase (tools/generate_sounds.py): a rising chime per victory star, the
@@ -61,7 +58,6 @@ object SoundBank {
         "l4_tundra_snow_wave.mp3" -> 0.54f
         "bgm_eclipse.mp3" -> 0.40f
         "countdown_tick.wav", "countdown_go.wav" -> 0.6f
-        "meme_vine_boom.mp3", "meme_vine_boom2.mp3" -> 0.55f
         else -> 1f
     }
 
@@ -72,25 +68,8 @@ object SoundBank {
         else -> 0
     }
 
-    /** Roasts for a failed run (Settings → Meme roasts). */
-    val memes = listOf(
-        Meme("meme_vine_boom.mp3", "VINE BOOM"),
-        Meme("meme_oh_hell_nah.mp3", "OH HELL NAH MAN!"),
-        Meme("meme_let_me_tell_you.mp3", "LET ME TELL YOU SOMETHING"),
-        Meme("meme_keep_quiet.mp3", "WILL YOU KEEP QUIET?!"),
-        Meme("meme_fahhh.mp3", "FAHHH!"),
-        Meme("meme_core.mp3", "CORE OVERLOAD"),
-        Meme("meme_vine_boom2.mp3", "VINE BOOM II"),
-    )
-
     /** Every distinct effect file, for preloading. */
-    val sfxFiles: List<String> = (SoundId.entries.map(::sfxFile) + memes.map { it.file }).distinct()
-
-    /** Picks a roast, never the same one twice in a row. */
-    fun nextMeme(previous: Meme?, random: Random = Random): Meme {
-        val pool = memes.filter { it != previous }.ifEmpty { memes }
-        return pool[random.nextInt(pool.size)]
-    }
+    val sfxFiles: List<String> = SoundId.entries.map(::sfxFile).distinct()
 
     /** A platform-readable URI for an audio file (web URL, Android asset, desktop jar entry). */
     @OptIn(ExperimentalResourceApi::class)

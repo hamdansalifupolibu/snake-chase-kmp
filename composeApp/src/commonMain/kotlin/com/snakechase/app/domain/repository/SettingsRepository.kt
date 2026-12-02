@@ -67,7 +67,6 @@ class SettingsRepositoryImpl(
         hapticsEnabled = storage.getBoolean(KEY_HAPTICS_ENABLED, true),
         difficulty = Difficulty.byName(storage.getStringOrNull(KEY_DIFFICULTY)),
         difficultyChosen = storage.getBoolean(KEY_DIFFICULTY_CHOSEN, false),
-        memeRoasts = storage.getBoolean(KEY_MEME_ROASTS, true),
         tourSeen = storage.getBoolean(KEY_TOUR_SEEN, false),
         firstRunTipsSeen = storage.getBoolean(KEY_FIRST_RUN_TIPS, false),
         dashLearned = storage.getBoolean(KEY_DASH_LEARNED, false),
@@ -133,7 +132,6 @@ class SettingsRepositoryImpl(
         storage.putString(KEY_STEERING_MODE, updated.steeringMode.name)
         storage.putString(KEY_DIFFICULTY, updated.difficulty.name)
         storage.putBoolean(KEY_DIFFICULTY_CHOSEN, updated.difficultyChosen)
-        storage.putBoolean(KEY_MEME_ROASTS, updated.memeRoasts)
         storage.putBoolean(KEY_TOUR_SEEN, updated.tourSeen)
         storage.putBoolean(KEY_FIRST_RUN_TIPS, updated.firstRunTipsSeen)
         storage.putBoolean(KEY_DASH_LEARNED, updated.dashLearned)
@@ -206,7 +204,6 @@ class SettingsRepositoryImpl(
         private const val KEY_STEERING_MODE = "sc_steering_mode"
         private const val KEY_DIFFICULTY = "sc_difficulty"
         private const val KEY_DIFFICULTY_CHOSEN = "sc_difficulty_chosen"
-        private const val KEY_MEME_ROASTS = "sc_meme_roasts"
         private const val KEY_TOUR_SEEN = "sc_tour_seen"
         private const val KEY_FIRST_RUN_TIPS = "sc_first_run_tips"
         private const val KEY_DASH_LEARNED = "sc_dash_learned"

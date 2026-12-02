@@ -109,11 +109,8 @@ fun GameOverScreen(
                         state.hud.currentSubStage >= level.subStages.size - 2 -> "So close! You were right at the finish line."
                         else -> "Tip: sharp turns throw off the snake's prediction."
                     }
-                    ArcadeInset(Modifier.fillMaxWidth(), highlight = if (state.lastRoastMeme != null) Berry else Banana) {
-                        Column {
-                            state.lastRoastMeme?.let { Text("Roast: $it", style = displayStyle(14.sp, Berry)) }
-                            Text(tip, color = Cream, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                        }
+                    ArcadeInset(Modifier.fillMaxWidth(), highlight = Banana) {
+                        Text(tip, color = Cream, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     }
                 }
                 Column(Modifier.weight(0.9f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {

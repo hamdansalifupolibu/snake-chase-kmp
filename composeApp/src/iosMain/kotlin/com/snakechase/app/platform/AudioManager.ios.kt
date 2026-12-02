@@ -27,9 +27,5 @@ actual class AudioManager {
         // Mute setting
     }
 
-    actual fun playMemeRoast(): String? = null
-
-    actual fun stopMemeRoast() {}
-
     actual fun preloadMusic(levelId: Int) {}
 }

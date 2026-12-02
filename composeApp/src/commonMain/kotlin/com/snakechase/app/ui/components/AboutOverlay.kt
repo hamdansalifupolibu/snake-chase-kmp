@@ -58,8 +58,8 @@ fun AboutOverlay(
                 "Interests: game engines, AI and multiplatform systems."
         }
         AboutSection("Sound") {
-            "Main soundtrack by Eclipse Alegend. Countdown, near-miss whoosh, snake hiss and game-over sounds, " +
-                "plus a playful roast soundboard after a streak of losses."
+            "A music track for every world, including Eclipse by Alegend, and sound effects from Kenney " +
+                "and Freesound. Full credits are in CREDITS.md."
         }
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             ArcadeSectionTitle("Get in touch", color = Banana)

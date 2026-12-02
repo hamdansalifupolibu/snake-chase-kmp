@@ -1,9 +1,15 @@
 # Development log
 
-Snake Chase was built during the Kotlin Multiplatform Contest period, starting on 29 September 2026.
-I only started using git on 26 November, so the first commit imports everything built until then.
-This log was written afterwards from my notes and the files' creation dates, so the dates are
-approximate. Everything after the first commit is in the git history.
+Snake Chase was built during the contest period. On 18 September 2026, two days after the contest
+opened, I made a quick JavaScript draft in the browser, just to see how the gameplay would feel: what
+it's like when you are the food and the snake is hunting you. Once I understood the gameplay, I
+started the actual game from scratch in Kotlin Multiplatform and began designing the worlds. No code
+was copied: the Kotlin game was written from scratch. From the draft I kept the idea, the level
+layouts I had sketched, the paintings and a few sound effects.
+
+I worked locally without git until 26 November, so the first commit imports everything built up to
+then. The notes below come from my notes and file dates, so dates before that commit are
+approximate. Everything after it is in the git history.
 
 ## Before the first commit
 

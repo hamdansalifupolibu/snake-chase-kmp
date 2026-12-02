@@ -226,7 +226,7 @@ object PlayerOrbRenderer {
                     center = centerOffset,
                 )
 
-                // 4. Draw Signature Cyber Concentric Rings (Original Web Game Art)
+                // 4. Draw Signature Cyber Concentric Rings (from the JavaScript draft)
                 // Outer Ring (Radius ~12px, alpha 0.40)
                 drawCircle(
                     color = Color(0xFF35D7FF).copy(alpha = 0.45f),

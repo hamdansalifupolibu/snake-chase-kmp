@@ -12,7 +12,7 @@ and which sound plays for what is set in `platform/SoundBank.kt`.
 | 2 · Neon Grove | Joyful Jungle | MintoDog | CC0 | https://opengameart.org/content/joyful-jungle |
 | 3 · Abyssal Chase | Underwater Ambient Pad | isaiah658 | CC0 | https://opengameart.org/node/90875 |
 | 4 · Crystal Tundra | Lost in the Snow Wave | hatmix | CC0 | https://opengameart.org/node/172854 |
-| 5 · Crucible Core, duels, Snake Hunt | Eclipse | Alegend | supplied by the author | from the original Snake Chase |
+| 5 · Crucible Core, duels, Snake Hunt | Eclipse | Alegend | free-to-use track | source link being confirmed |
 
 ## Sound effects
 
@@ -22,15 +22,15 @@ and which sound plays for what is set in `platform/SoundBank.kt`.
 
 CC0 means no attribution is required; we credit everyone anyway.
 
-## From the original Snake Chase
+## From the JavaScript draft
 
-Supplied by the author from the first version of the game: the 3-2-1-GO countdown beep
-(`countdown_beep.mp3`), *Eclipse* by Alegend (`bgm_eclipse.mp3`), the near-miss whoosh,
-the game-over impact and the snake hiss. Their original sources are being confirmed.
+**Music.** *Eclipse* by Alegend (`bgm_eclipse.mp3`), used for Crucible Core, duels and Snake Hunt.
+A free-to-use track; source link being confirmed.
 
-The optional **meme roasts** (`meme_*.mp3`, Settings → Meme roasts) are short internet meme clips
-from the original game. Their copyright is not confirmed; they are planned to be replaced with
-original or CC0 recordings before a store release.
+**Sounds.** The countdown beep and GO (`countdown_tick.wav`, `countdown_go.wav`), the near-miss
+whoosh, the game-over impact and the snake hiss come from **Freesound** (freesound.org) and are
+released under **CC0** (public domain). I picked them while building the JavaScript draft. CC0 needs
+no attribution; I credit them anyway.
 
 ## AI assistance
 

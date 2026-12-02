@@ -57,7 +57,6 @@ fun SettingsOverlay(
             SettingsColumn {
                 ArcadeSectionTitle("Sound")
                 ToggleRow("Sound and effects", settings.soundEnabled) { on -> onUpdateSettings { it.copy(soundEnabled = on) } }
-                ToggleRow("Meme roasts when you lose", settings.memeRoasts) { on -> onUpdateSettings { it.copy(memeRoasts = on) } }
                 VolumeRow("Master volume", settings.masterVolume, settings.soundEnabled) { v -> onUpdateSettings { it.copy(masterVolume = v) } }
                 VolumeRow("Music", settings.bgmVolume, settings.soundEnabled) { v -> onUpdateSettings { it.copy(bgmVolume = v) } }
                 VolumeRow("Sound effects", settings.sfxVolume, settings.soundEnabled) { v -> onUpdateSettings { it.copy(sfxVolume = v) } }

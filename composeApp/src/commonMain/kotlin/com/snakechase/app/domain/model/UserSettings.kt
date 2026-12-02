@@ -36,8 +36,6 @@ data class UserSettings(
     /** Levels 1-5 difficulty; [difficultyChosen] is false until the player picks one. */
     val difficulty: Difficulty = Difficulty.RECOMMENDED,
     val difficultyChosen: Boolean = false,
-    /** Play a meme clip that roasts you when a run fails. */
-    val memeRoasts: Boolean = true,
     /** The welcome tour and the first-run tips have been shown. */
     val tourSeen: Boolean = false,
     val firstRunTipsSeen: Boolean = false,

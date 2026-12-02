@@ -16,7 +16,7 @@ private fun jsLoad(name: String, url: String): Unit = js(
     }""",
 )
 
-/** Plays a decoded sound; kind 0 = effect, 1 = music (looped, replaces the old one), 2 = roast. */
+/** Plays a decoded sound; kind 0 = effect, 1 = music (looped, replaces the old one). */
 private fun jsPlay(name: String, url: String, rate: Double, volume: Double, kind: Int, offsetSec: Double): Unit = js(
     """{
     const a = globalThis.__sc || (globalThis.__sc = { buffers: {}, loading: {} });
@@ -36,7 +36,6 @@ private fun jsPlay(name: String, url: String, rate: Double, volume: Double, kind
         if (kind === 1) { src.loopStart = offsetSec; src.loopEnd = buf.duration; }
         src.start(0, offsetSec);
         if (kind === 1) { a.bgm = { src, gain }; }
-        if (kind === 2) { a.roast = { src, gain }; }
     };
     if (kind === 1) {
         if (a.bgm && a.bgmName === name) return;
@@ -50,12 +49,12 @@ private fun jsPlay(name: String, url: String, rate: Double, volume: Double, kind
     }""",
 )
 
-/** Fades out and stops the music (kind 1) or the roast (kind 2). */
-private fun jsStop(kind: Int, fadeMs: Int): Unit = js(
+/** Fades out and stops the music. */
+private fun jsStopMusic(fadeMs: Int): Unit = js(
     """{
     const a = globalThis.__sc; if (!a || !a.ctx) return;
-    const node = kind === 1 ? a.bgm : a.roast;
-    if (kind === 1) { a.bgm = null; a.bgmName = null; } else { a.roast = null; }
+    const node = a.bgm;
+    a.bgm = null; a.bgmName = null;
     if (!node) return;
     const t = a.ctx.currentTime;
     try {
@@ -74,7 +73,6 @@ actual class AudioManager {
     private var sfxVolume = 0.8f
     private var bgmVolume = 0.6f
     private var muted = false
-    private var lastMeme: SoundBank.Meme? = null
 
     init {
         // Fetch and decode the short effects up front so the first near miss isn't silent.
@@ -95,7 +93,7 @@ actual class AudioManager {
         jsPlay(file, SoundBank.uri(file), 1.0, (bgmVolume * SoundBank.gain(file)).toDouble(), 1, SoundBank.musicStartMs(file) / 1000.0)
     }
 
-    actual fun stopBgm() = jsStop(1, 250)
+    actual fun stopBgm() = jsStopMusic(250)
 
     actual fun setVolume(sfxVolume: Float, bgmVolume: Float) {
         this.sfxVolume = sfxVolume
@@ -107,16 +105,6 @@ actual class AudioManager {
         this.muted = muted
         if (muted) stopBgm()
     }
-
-    actual fun playMemeRoast(): String? {
-        if (muted || sfxVolume <= 0f) return null
-        val meme = SoundBank.nextMeme(lastMeme)
-        lastMeme = meme
-        jsPlay(meme.file, SoundBank.uri(meme.file), 1.0, (sfxVolume * SoundBank.gain(meme.file)).toDouble(), 2, 0.0)
-        return meme.caption
-    }
-
-    actual fun stopMemeRoast() = jsStop(2, 300)
 
     /** Fetch and decode a level's music while the player is still in the menu or countdown. */
     actual fun preloadMusic(levelId: Int) {

@@ -6,7 +6,7 @@ import com.snakechase.app.domain.model.Vec2
 
 /**
  * 🌲 Level 2: Neon Grove (Minimal Neon Grove / Forest)
- * Reconstructed 1:1 from original web engine specifications (`main.js` lines 310–690).
+ * Layout carried over from my JavaScript draft (`main.js` lines 310–690), rewritten in Kotlin.
  *
  * Distinct mechanics:
  *  - 9 Sub-Stages (Dew -> Canopy Pulse -> Triad Bloom -> Thorn Path -> Root Maze -> Spire Spin -> Moss Run -> Spore Warp -> Heatwood)
