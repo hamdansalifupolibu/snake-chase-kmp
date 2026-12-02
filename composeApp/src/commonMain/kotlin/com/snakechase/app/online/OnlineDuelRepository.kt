@@ -3,6 +3,7 @@ package com.snakechase.app.online
 import com.snakechase.app.network.firebase.FirestoreDocs
 import com.snakechase.app.network.firebase.OnlineException
 import com.snakechase.app.network.firebase.ServerTimestamp
+import com.snakechase.app.profile.PlayerProfile
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
@@ -140,7 +141,7 @@ class OnlineDuelRepository(
     }
 
     /** Mirrors the public part of my profile (never coins) to profiles/{uid}. */
-    suspend fun saveProfile(p: com.snakechase.app.profile.PlayerProfile) {
+    suspend fun saveProfile(p: PlayerProfile) {
         if (!p.isSetUp) return
         val me = currentUid()
         val fields = mapOf(

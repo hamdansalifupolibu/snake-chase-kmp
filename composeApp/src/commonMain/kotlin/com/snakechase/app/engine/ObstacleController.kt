@@ -4,9 +4,12 @@ import com.snakechase.app.domain.model.Difficulty
 import com.snakechase.app.domain.model.Obstacle
 import com.snakechase.app.domain.model.Vec2
 import com.snakechase.app.levels.ObstacleSetupConfig
+import kotlin.math.PI
 import kotlin.math.atan2
+import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.sin
+import kotlin.random.Random
 
 object ObstacleController {
 
@@ -35,7 +38,7 @@ object ObstacleController {
             .groupBy { it::class }
             .values
             .flatMap { group ->
-                val keep = kotlin.math.ceil(group.size * difficulty.obstacleShareFor(levelId)).toInt().coerceIn(1, group.size)
+                val keep = ceil(group.size * difficulty.obstacleShareFor(levelId)).toInt().coerceIn(1, group.size)
                 (0 until keep).map { i -> group[i * group.size / keep] }
             }
             .map { it.id }
@@ -61,7 +64,7 @@ object ObstacleController {
         // Rotating Bars
         for (b in config.rotatingBars) {
             if (isUnlocked(b.unlockSubStage)) {
-                val angularVel = (b.rpm * 2f * kotlin.math.PI.toFloat()) / 60f
+                val angularVel = (b.rpm * 2f * PI.toFloat()) / 60f
                 list.add(
                     Obstacle.RotatingBar(
                         id = b.id,
@@ -279,12 +282,12 @@ object ObstacleController {
     }
 
     fun generatePotholeArms(cx: Float, cy: Float, seed: Long): PotholeData {
-        val random = kotlin.random.Random(seed)
+        val random = Random(seed)
         val extent = random.nextInt(66, 133).toFloat()
         val nArms = random.nextInt(5, 10)
         val arms = mutableListOf<List<Vec2>>()
         val golden = 2.3999632f
-        val rot0 = (random.nextFloat() * 2f * kotlin.math.PI.toFloat())
+        val rot0 = (random.nextFloat() * 2f * PI.toFloat())
 
         for (ai in 0 until nArms) {
             val baseAng = rot0 + ai * golden + (random.nextFloat() * 0.64f - 0.32f)
@@ -389,8 +392,8 @@ object ObstacleController {
                 obs.copy(scanlinePhase = phase)
             }
             is Obstacle.Teleporter -> {
-                val rotA = (obs.rotationPhaseA + deltaTimeSec * 2f) % (2 * kotlin.math.PI.toFloat())
-                val rotB = (obs.rotationPhaseB - deltaTimeSec * 2f) % (2 * kotlin.math.PI.toFloat())
+                val rotA = (obs.rotationPhaseA + deltaTimeSec * 2f) % (2 * PI.toFloat())
+                val rotB = (obs.rotationPhaseB - deltaTimeSec * 2f) % (2 * PI.toFloat())
                 val cd = if (obs.cooldownMs > 0) obs.cooldownMs - deltaTimeMs else 0L
                 obs.copy(
                     rotationPhaseA = rotA,
@@ -460,7 +463,7 @@ object ObstacleController {
                 }
             }
             is Obstacle.Cyclone -> {
-                val spin = (obs.spinAngle + obs.spinSpeed * obs.spinDir * deltaTimeSec * 1.5f) % (2 * kotlin.math.PI.toFloat())
+                val spin = (obs.spinAngle + obs.spinSpeed * obs.spinDir * deltaTimeSec * 1.5f) % (2 * PI.toFloat())
                 if (obs.patrolPoints.isEmpty()) {
                     obs.copy(spinAngle = spin)
                 } else {
@@ -545,7 +548,7 @@ object ObstacleController {
                 }
             }
             is Obstacle.EscapeDoor -> {
-                val glow = (obs.glowPhase + deltaTimeSec * 3f) % (2 * kotlin.math.PI.toFloat())
+                val glow = (obs.glowPhase + deltaTimeSec * 3f) % (2 * PI.toFloat())
                 obs.copy(glowPhase = glow)
             }
         }

@@ -33,8 +33,15 @@ import com.snakechase.app.domain.model.GameState
 import com.snakechase.app.levels.LevelRegistry
 import com.snakechase.app.presentation.GameIntent
 import com.snakechase.app.presentation.GameViewModel
+import com.snakechase.app.profile.Lives
+import com.snakechase.app.profile.ProfileRepository
+import com.snakechase.app.share.ShareCardData
+import com.snakechase.app.share.ShareCards
 import com.snakechase.app.ui.components.DevTestingPanel
 import com.snakechase.app.ui.components.DifficultyBadge
+import com.snakechase.app.ui.components.LevelBackdrop
+import com.snakechase.app.ui.components.OrbUnlockCelebration
+import com.snakechase.app.ui.share.SharePage
 import com.snakechase.app.ui.share.shareIdentity
 import com.snakechase.app.ui.theme.ArcadeButton
 import com.snakechase.app.ui.theme.ArcadeDialog
@@ -47,10 +54,13 @@ import com.snakechase.app.ui.theme.Banana
 import com.snakechase.app.ui.theme.Berry
 import com.snakechase.app.ui.theme.Cream
 import com.snakechase.app.ui.theme.Lime
+import com.snakechase.app.ui.theme.LocalPanelAccent
 import com.snakechase.app.ui.theme.Moss
 import com.snakechase.app.ui.theme.OutlinedText
 import com.snakechase.app.ui.theme.Sky
 import com.snakechase.app.ui.theme.displayStyle
+import kotlinx.coroutines.delay
+import org.koin.compose.koinInject
 
 @Composable
 fun GameOverScreen(
@@ -66,22 +76,22 @@ fun GameOverScreen(
     val shown = remember { Animatable(0f) }
     // Orb skins earned in the run are celebrated once the score has counted up.
     var orbsTurn by remember { mutableStateOf(false) }
-    var shareCard by remember { mutableStateOf<com.snakechase.app.share.ShareCardData?>(null) }
+    var shareCard by remember { mutableStateOf<ShareCardData?>(null) }
     LaunchedEffect(state.score.total) {
         shown.animateTo(state.score.total.toFloat(), tween(900, easing = FastOutSlowInEasing))
-        kotlinx.coroutines.delay(300)
+        delay(300)
         orbsTurn = true
     }
 
     Box(modifier.fillMaxSize()) {
-        com.snakechase.app.ui.components.LevelBackdrop(state.levelId, Modifier.fillMaxSize())
+        LevelBackdrop(state.levelId, Modifier.fillMaxSize())
         ArcadeDialog(
             title = if (isWin) "Level cleared!" else "Caught!",
             icon = if (isWin) ArcadeIcon.Trophy else ArcadeIcon.Target,
             onClose = null,
             dismissOnScrim = false,
             width = 640.dp,
-            accent = if (isWin) com.snakechase.app.ui.theme.LocalPanelAccent.current else Berry,
+            accent = if (isWin) LocalPanelAccent.current else Berry,
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Column(Modifier.weight(1.1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -126,9 +136,9 @@ fun GameOverScreen(
                     // Hearts: revive and carry on from just before the catch (Levels 1-5).
                     if (!isWin && state.reviveOffered) {
                         Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                            repeat(com.snakechase.app.profile.Lives.MAX) { i ->
-                                com.snakechase.app.ui.theme.ArcadeIconView(
-                                    com.snakechase.app.ui.theme.ArcadeIcon.Heart,
+                            repeat(Lives.MAX) { i ->
+                                ArcadeIconView(
+                                    ArcadeIcon.Heart,
                                     tint = if (i < state.reviveHearts) Berry else Cream.copy(alpha = 0.25f),
                                     size = 20.dp,
                                 )
@@ -138,7 +148,7 @@ fun GameOverScreen(
                             ArcadeButton(
                                 "Revive",
                                 subtitle = "Use 1 of ${state.reviveHearts} hearts",
-                                icon = com.snakechase.app.ui.theme.ArcadeIcon.Heart,
+                                icon = ArcadeIcon.Heart,
                                 fill = Berry,
                                 contentColor = Cream,
                                 onClick = { viewModel.handleIntent(GameIntent.Revive) },
@@ -146,12 +156,12 @@ fun GameOverScreen(
                             )
                         } else {
                             // Out of hearts: buy a full set with coins earned in play, or wait for a free one.
-                            val coins = org.koin.compose.koinInject<com.snakechase.app.profile.ProfileRepository>().profile.collectAsState().value.coins
-                            val price = com.snakechase.app.profile.Lives.REFILL_PRICE
+                            val coins = koinInject<ProfileRepository>().profile.collectAsState().value.coins
+                            val price = Lives.REFILL_PRICE
                             ArcadeButton(
                                 if (coins >= price) "Buy 3 hearts" else "Need $price coins",
                                 subtitle = "$price coins",
-                                icon = com.snakechase.app.ui.theme.ArcadeIcon.Coin,
+                                icon = ArcadeIcon.Coin,
                                 fill = Banana,
                                 enabled = coins >= price,
                                 onClick = { viewModel.handleIntent(GameIntent.BuyHearts) },
@@ -175,7 +185,7 @@ fun GameOverScreen(
                             fill = Lime,
                             size = 50.dp,
                             onClick = {
-                                shareCard = com.snakechase.app.share.ShareCards.run(
+                                shareCard = ShareCards.run(
                                     levelId = state.levelId,
                                     levelName = level.name,
                                     score = state.score.total,
@@ -203,10 +213,10 @@ fun GameOverScreen(
 
         if (orbsTurn) {
             state.newOrbSkins.firstOrNull()?.let { orb ->
-                com.snakechase.app.ui.components.OrbUnlockCelebration(orb) { viewModel.handleIntent(GameIntent.OrbCelebrationSeen) }
+                OrbUnlockCelebration(orb) { viewModel.handleIntent(GameIntent.OrbCelebrationSeen) }
             }
         }
-        shareCard?.let { com.snakechase.app.ui.share.SharePage(it) { shareCard = null } }
+        shareCard?.let { SharePage(it) { shareCard = null } }
     }
 }
 

@@ -1,6 +1,7 @@
 package com.snakechase.app
 
 import com.snakechase.app.domain.model.DuelMatchResult
+import com.snakechase.app.network.firebase.FirebaseConfig
 import com.snakechase.app.share.ShareCards
 import com.snakechase.app.share.ShareIdentity
 import com.snakechase.app.share.ShareKind
@@ -27,7 +28,7 @@ class ShareCardsTest {
         assertEquals("Flawless", card.badge)
         assertTrue("3/3 stars" in card.message, card.message)
         assertTrue("Abyssal Chase" in card.message)
-        assertTrue(com.snakechase.app.network.firebase.FirebaseConfig.WEB_URL in card.message, "the message links to the web game")
+        assertTrue(FirebaseConfig.WEB_URL in card.message, "the message links to the web game")
         assertTrue(card.fileName.endsWith(".png"))
     }
 

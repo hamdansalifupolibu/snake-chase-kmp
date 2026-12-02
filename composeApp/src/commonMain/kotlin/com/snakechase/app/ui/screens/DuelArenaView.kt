@@ -36,18 +36,27 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.PointerInputChange
+import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.snakechase.app.domain.model.ActivePowerUp
 import com.snakechase.app.domain.model.DuelMode
 import com.snakechase.app.domain.model.DuelPhase
 import com.snakechase.app.domain.model.GameState
 import com.snakechase.app.domain.model.MultiplayerRole
 import com.snakechase.app.domain.model.MultiplayerState
 import com.snakechase.app.domain.model.OrbSkin
+import com.snakechase.app.domain.model.PowerUpOrb
+import com.snakechase.app.domain.model.PowerUpType
+import com.snakechase.app.domain.model.SnakeSkin
 import com.snakechase.app.domain.model.Vec2
+import com.snakechase.app.engine.MultiplayerEngine
+import com.snakechase.app.network.DuelSession
 import com.snakechase.app.platform.isKeyboardPrimary
 import com.snakechase.app.ui.canvas.GameCanvas
+import com.snakechase.app.ui.components.VirtualJoystick
 import com.snakechase.app.ui.theme.ArcadeButton
 import com.snakechase.app.ui.theme.ArcadeChip
 import com.snakechase.app.ui.theme.ArcadeIcon
@@ -65,6 +74,7 @@ import com.snakechase.app.ui.theme.OutlinedText
 import com.snakechase.app.ui.theme.Sky
 import com.snakechase.app.ui.theme.displayStyle
 import kotlinx.coroutines.isActive
+import kotlin.math.sqrt
 
 /** The level world a duel arena tier is played in (its art, colours and backdrop). */
 internal fun duelArenaLevel(tierIndex: Int): Int = when (tierIndex) {
@@ -104,7 +114,7 @@ internal fun DuelArenaView(
     /** Time left on a live online pause (null = no limit). */
     pauseMsLeft: Long? = null,
     /** My equipped skin: the snake wears it whenever I'm the one playing the snake. */
-    mySkin: com.snakechase.app.domain.model.SnakeSkin = com.snakechase.app.domain.model.SnakeSkin.DEFAULT,
+    mySkin: SnakeSkin = SnakeSkin.DEFAULT,
     /** My equipped orb skin: the prey wears it whenever I'm the one playing the orb. */
     myOrb: OrbSkin = OrbSkin.SPARK,
 ) {
@@ -113,11 +123,11 @@ internal fun DuelArenaView(
     val p1IsSnakeNow = (state.localRole == MultiplayerRole.SNAKE) == !(state.isNetworkMatch && !state.isHost)
     val snakeSkin = if (state.isNetworkMatch) {
         val look = if (p1IsSnakeNow) state.p1Look else state.p2Look
-        com.snakechase.app.domain.model.SnakeSkin.entries.firstOrNull { it.name == look.snake } ?: com.snakechase.app.domain.model.SnakeSkin.DEFAULT
+        SnakeSkin.entries.firstOrNull { it.name == look.snake } ?: SnakeSkin.DEFAULT
     } else if (state.localRole == MultiplayerRole.SNAKE && !state.isSpectator) {
         mySkin
     } else {
-        com.snakechase.app.domain.model.SnakeSkin.DEFAULT
+        SnakeSkin.DEFAULT
     }
     val orbSkin = if (state.isNetworkMatch) {
         OrbSkin.byName(if (p1IsSnakeNow) state.p2Look.orb else state.p1Look.orb)
@@ -139,9 +149,9 @@ internal fun DuelArenaView(
             activeOrbSkin = orbSkin,
             obstacles = state.obstacles,
             arenaSize = state.arenaSize,
-            activePowerUpOrb = state.helperOrb?.let { com.snakechase.app.domain.model.PowerUpOrb(com.snakechase.app.domain.model.PowerUpType.SPEED_BURST, it) },
+            activePowerUpOrb = state.helperOrb?.let { PowerUpOrb(PowerUpType.SPEED_BURST, it) },
             activePowerUps = if (state.preyBoostMs > 0L) {
-                listOf(com.snakechase.app.domain.model.ActivePowerUp(com.snakechase.app.domain.model.PowerUpType.SPEED_BURST, state.preyBoostMs, com.snakechase.app.engine.MultiplayerEngine.HELPER_BOOST_MS))
+                listOf(ActivePowerUp(PowerUpType.SPEED_BURST, state.preyBoostMs, MultiplayerEngine.HELPER_BOOST_MS))
             } else {
                 emptyList()
             },
@@ -176,7 +186,7 @@ internal fun DuelArenaView(
             if (Key.D in keys || Key.DirectionRight in keys) dx += 1f
             val s = latestState
             if (dx != 0f || dy != 0f) {
-                val len = kotlin.math.sqrt(dx * dx + dy * dy)
+                val len = sqrt(dx * dx + dy * dy)
                 val origin = if (s.localRole == MultiplayerRole.SNAKE) s.snake?.headPosition ?: s.prey.position else s.prey.position
                 latestOnLocalMove(
                     Vec2(
@@ -237,7 +247,7 @@ internal fun DuelArenaView(
                             val changes = event.changes
 
                             // A mouse steers just by pointing (like the levels); touch steers while held.
-                            fun steers(c: androidx.compose.ui.input.pointer.PointerInputChange) = c.pressed || (c.type == androidx.compose.ui.input.pointer.PointerType.Mouse && state.mode != DuelMode.LOCAL_PASS_AND_PLAY)
+                            fun steers(c: PointerInputChange) = c.pressed || (c.type == PointerType.Mouse && state.mode != DuelMode.LOCAL_PASS_AND_PLAY)
                             if (!ignorePointer && changes.any { steers(it) }) {
                                 val arenaScale = minOf(size.width.toFloat() / state.arenaSize.x, size.height.toFloat() / state.arenaSize.y)
                                 val offsetX = (size.width - state.arenaSize.x * arenaScale) / 2f
@@ -421,7 +431,7 @@ internal fun DuelArenaView(
 
         // Paused: frozen for both players; online the pauser has 10 s to come back.
         state.pausedBy?.let { who ->
-            val mine = who == com.snakechase.app.network.DuelSession.YOU
+            val mine = who == DuelSession.YOU
             val secs = pauseMsLeft?.let { ((it + 999) / 1000).toInt() }
             Box(Modifier.fillMaxSize().background(Ink.copy(alpha = 0.7f)), contentAlignment = Alignment.Center) {
                 ArcadePanel(fill = Jungle, shape = RoundedCornerShape(24.dp)) {
@@ -446,7 +456,7 @@ internal fun DuelArenaView(
             LaunchedEffect(state.round) {
                 var last = 0L
                 while (true) {
-                    androidx.compose.runtime.withFrameMillis { now ->
+                    withFrameMillis { now ->
                         val dt = if (last == 0L) 0f else ((now - last).coerceIn(1L, 50L)) / 1000f
                         last = now
                         if (stick.length() > 0.05f) {
@@ -461,7 +471,7 @@ internal fun DuelArenaView(
                 }
             }
             Box(Modifier.align(Alignment.BottomStart).padding(start = 24.dp, bottom = 24.dp)) {
-                com.snakechase.app.ui.components.VirtualJoystick(onVectorChange = { stick = it }, size = 140.dp)
+                VirtualJoystick(onVectorChange = { stick = it }, size = 140.dp)
             }
         }
 

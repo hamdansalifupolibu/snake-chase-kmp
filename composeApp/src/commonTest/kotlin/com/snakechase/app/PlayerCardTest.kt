@@ -4,6 +4,8 @@ import com.snakechase.app.profile.Badge
 import com.snakechase.app.profile.PlayerCard
 import com.snakechase.app.profile.PlayerProfile
 import com.snakechase.app.profile.Rank
+import com.snakechase.app.share.ShareCards
+import com.snakechase.app.share.ShareIdentity
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -60,7 +62,7 @@ class PlayerCardTest {
     @Test
     fun profileShareCard_usesTheFurthestClearedWorld_andTellsTheRank() {
         val c = card(levelStars = mapOf(1 to 3, 2 to 2, 3 to 1))
-        val share = com.snakechase.app.share.ShareCards.profile(c, com.snakechase.app.share.ShareIdentity("Ama", 0))
+        val share = ShareCards.profile(c, ShareIdentity("Ama", 0))
         assertEquals(3, share.levelId)
         assertEquals(c.rank.title, share.headline)
         assertEquals("6", share.bigNumber)

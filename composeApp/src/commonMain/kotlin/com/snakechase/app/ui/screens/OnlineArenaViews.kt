@@ -15,6 +15,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.snakechase.app.domain.model.ARENA_TIERS
 import com.snakechase.app.domain.model.MultiplayerState
 import com.snakechase.app.network.QuickMatch
@@ -214,9 +216,9 @@ private fun QuickMatchPanel(
         }
         // The offer pops up over everything: inside the scrolling arena card it could sit below
         // the bottom of a phone screen, where nobody scrolls to it within the 5 s to accept.
-        is QuickMatch.Status.Offer -> androidx.compose.ui.window.Dialog(
+        is QuickMatch.Status.Offer -> Dialog(
             onDismissRequest = {},
-            properties = androidx.compose.ui.window.DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
+            properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
         ) {
             ArcadeCard(title = "Match found", icon = ArcadeIcon.Swords, width = 420.dp, accent = Banana) {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {

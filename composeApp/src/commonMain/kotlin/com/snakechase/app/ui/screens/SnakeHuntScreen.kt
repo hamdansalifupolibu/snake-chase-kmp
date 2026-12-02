@@ -33,9 +33,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.snakechase.app.config.Edition
 import com.snakechase.app.domain.model.DuelPhase
+import com.snakechase.app.domain.model.GameState
 import com.snakechase.app.domain.model.HapticStyle
 import com.snakechase.app.domain.model.MultiplayerState
+import com.snakechase.app.domain.model.SkinPerks
 import com.snakechase.app.domain.model.SoundId
 import com.snakechase.app.domain.model.SteeringMode
 import com.snakechase.app.domain.model.Vec2
@@ -45,6 +48,7 @@ import com.snakechase.app.hunt.HuntStage
 import com.snakechase.app.hunt.SnakeHunt
 import com.snakechase.app.platform.AudioManager
 import com.snakechase.app.platform.HapticsManager
+import com.snakechase.app.presentation.DeathReplay
 import com.snakechase.app.profile.ProfileRepository
 import com.snakechase.app.ui.components.JungleBackdrop
 import com.snakechase.app.ui.components.LevelBackdrop
@@ -100,13 +104,13 @@ fun SnakeHuntScreen(
         game = SnakeHunt.startState(s, playerName.ifBlank { "You" }).copy(selectedTierIndex = huntTierFor(s.number))
     }
 
-    val huntFrames = remember { ArrayDeque<com.snakechase.app.domain.model.GameState>() }
-    var huntReplay by remember { mutableStateOf<com.snakechase.app.presentation.DeathReplay?>(null) }
+    val huntFrames = remember { ArrayDeque<GameState>() }
+    var huntReplay by remember { mutableStateOf<DeathReplay?>(null) }
 
     fun finish(s: HuntStage, caughtAtMs: Long?) {
         // A catch replays in slow motion (zooming in on the bite) before the result card.
         if (caughtAtMs != null && huntFrames.size >= 2) {
-            huntReplay = com.snakechase.app.presentation.DeathReplay(huntFrames.toList(), huntFrames.last().player.position)
+            huntReplay = DeathReplay(huntFrames.toList(), huntFrames.last().player.position)
         }
         huntFrames.clear()
         val stars = SnakeHunt.starsFor(s, caughtAtMs)
@@ -151,7 +155,7 @@ fun SnakeHuntScreen(
                         }
                         // Hunting: my worn snake skin's perks (speed, agility, reach) apply.
                         val p = profiles?.profile?.value
-                        val perk = com.snakechase.app.domain.model.SkinPerks.of(com.snakechase.app.config.Edition.unlocks.wornSkin(p?.activeSkin.orEmpty(), p?.unlockedSkins.orEmpty()))
+                        val perk = SkinPerks.of(Edition.unlocks.wornSkin(p?.activeSkin.orEmpty(), p?.unlockedSkins.orEmpty()))
                         val tick = MultiplayerEngine.tick(g.copy(localSnakePerk = perk), localInputPos = aim, rivalInputPos = null, deltaMs = (now - last).coerceIn(1L, 50L))
                         last = now
                         if (tick.roundCompleted) {
@@ -179,10 +183,10 @@ fun SnakeHuntScreen(
                     showCountdown = false,
                     onFrame = { f ->
                         huntFrames.addLast(f)
-                        while (huntFrames.size > com.snakechase.app.presentation.DeathReplay.FRAMES) huntFrames.removeFirst()
+                        while (huntFrames.size > DeathReplay.FRAMES) huntFrames.removeFirst()
                     },
-                    mySkin = profiles?.profile?.value.let { p -> com.snakechase.app.config.Edition.unlocks.wornSkin(p?.activeSkin.orEmpty(), p?.unlockedSkins.orEmpty()) },
-                    myOrb = profiles?.profile?.value.let { p -> com.snakechase.app.config.Edition.unlocks.wornOrb(p?.activeOrb.orEmpty(), p?.unlockedOrbs.orEmpty()) },
+                    mySkin = profiles?.profile?.value.let { p -> Edition.unlocks.wornSkin(p?.activeSkin.orEmpty(), p?.unlockedSkins.orEmpty()) },
+                    myOrb = profiles?.profile?.value.let { p -> Edition.unlocks.wornOrb(p?.activeOrb.orEmpty(), p?.unlockedOrbs.orEmpty()) },
                     state = g,
                     isCompact = isCompact,
                     localInputPos = aim,
@@ -288,7 +292,7 @@ private fun HuntSelect(
                 }
             }
             ArcadeChip(
-                (if (com.snakechase.app.config.Edition.JUDGE_EDITION) "Judge edition: every hunt is open" else "Win a hunt to open the next") +
+                (if (Edition.JUDGE_EDITION) "Judge edition: every hunt is open" else "Win a hunt to open the next") +
                     " · stars for speed · each new star pays ${SnakeHunt.COINS_PER_NEW_STAR}",
                 fill = Cream,
                 icon = ArcadeIcon.Coin,

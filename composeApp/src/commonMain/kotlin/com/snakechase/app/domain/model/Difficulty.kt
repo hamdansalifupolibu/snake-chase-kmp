@@ -1,5 +1,6 @@
 package com.snakechase.app.domain.model
 
+import com.snakechase.app.levels.SnakePersonalityConfig
 import kotlinx.serialization.Serializable
 
 /**
@@ -74,7 +75,7 @@ enum class Difficulty(
          * Easy snakes are lazier, not just slower (Pac-Man style): wider turns, barely any
          * prediction of where you're heading, no flanking ambush, and a longer warm-up.
          */
-        fun easySnake(p: com.snakechase.app.levels.SnakePersonalityConfig) = p.copy(
+        fun easySnake(p: SnakePersonalityConfig) = p.copy(
             baseTurnRate = p.baseTurnRate * 0.75f,
             maxTurnRate = p.maxTurnRate * 0.72f,
             lookaheadMs = (p.lookaheadMs * 0.35f).toLong(),

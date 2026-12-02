@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.FlowRowScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,6 +24,7 @@ import androidx.compose.ui.unit.sp
 import com.snakechase.app.domain.model.GamePhase
 import com.snakechase.app.domain.model.GameState
 import com.snakechase.app.levels.LevelRegistry
+import com.snakechase.app.levels.ScoreBudget
 import com.snakechase.app.presentation.GameIntent
 import com.snakechase.app.presentation.GameViewModel
 import com.snakechase.app.ui.theme.ArcadeChip
@@ -35,6 +37,7 @@ import com.snakechase.app.ui.theme.ArcadeToggle
 import com.snakechase.app.ui.theme.Banana
 import com.snakechase.app.ui.theme.Berry
 import com.snakechase.app.ui.theme.Cream
+import com.snakechase.app.ui.theme.Ink
 import com.snakechase.app.ui.theme.Jungle
 import com.snakechase.app.ui.theme.JungleDeep
 import com.snakechase.app.ui.theme.Lime
@@ -84,7 +87,7 @@ fun DevTestingPanel(
                     ArcadeChip(
                         "$lvl",
                         fill = if (on) levelLook(lvl).accent else JungleDeep,
-                        textColor = if (on) com.snakechase.app.ui.theme.Ink else Cream,
+                        textColor = if (on) Ink else Cream,
                         onClick = { send(GameIntent.SetDevTargetLevel(lvl)) },
                         modifier = Modifier.weight(1f),
                     )
@@ -110,7 +113,7 @@ fun DevTestingPanel(
                                 tested -> Lime
                                 else -> JungleDeep
                             },
-                            textColor = if (active || tested) com.snakechase.app.ui.theme.Ink else Cream,
+                            textColor = if (active || tested) Ink else Cream,
                             onClick = { send(GameIntent.JumpToSubStage(subStageIndex = index, targetLevelId = targetLvl.id, resetScore = state.devResetScoreOnJump)) },
                         )
                     }
@@ -119,7 +122,7 @@ fun DevTestingPanel(
                     ArcadeInset(Modifier.fillMaxWidth(), highlight = Sky) {
                         Column {
                             Text("Stage ${currentStageIdx + 1}: ${activeStage.name}", style = displayStyle(14.sp, Cream))
-                            Text("+${com.snakechase.app.levels.ScoreBudget.stageBonus(targetLvl, currentStageIdx)} pts · from ${activeStage.startAtMs / 1000} s", color = Banana, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text("+${ScoreBudget.stageBonus(targetLvl, currentStageIdx)} pts · from ${activeStage.startAtMs / 1000} s", color = Banana, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             Text(activeStage.subtitle, color = Moss, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
@@ -177,7 +180,7 @@ private fun DevToggle(label: String, checked: Boolean, onToggle: () -> Unit) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun androidx.compose.foundation.layout.FlowRowScope.DevAction(text: String, fill: Color, onClick: () -> Unit) {
+private fun FlowRowScope.DevAction(text: String, fill: Color, onClick: () -> Unit) {
     ArcadeChip(text, fill = fill, onClick = onClick, modifier = Modifier.weight(1f))
 }
 

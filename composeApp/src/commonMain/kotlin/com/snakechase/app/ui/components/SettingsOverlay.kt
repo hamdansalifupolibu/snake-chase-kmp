@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -129,7 +130,7 @@ fun SettingsOverlay(
 }
 
 @Composable
-private fun androidx.compose.foundation.layout.RowScope.SettingsColumn(content: @Composable ColumnScope.() -> Unit) {
+private fun RowScope.SettingsColumn(content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp), content = content)
 }
 

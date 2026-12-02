@@ -2,35 +2,51 @@ package com.snakechase.app.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.snakechase.app.config.Edition
+import com.snakechase.app.domain.model.ActivePowerUp
+import com.snakechase.app.domain.model.DailyChallengeInfo
 import com.snakechase.app.domain.model.GamePhase
 import com.snakechase.app.domain.model.GameState
 import com.snakechase.app.domain.model.HapticStyle
+import com.snakechase.app.domain.model.LevelResult
 import com.snakechase.app.domain.model.Obstacle
 import com.snakechase.app.domain.model.OrbSkin
+import com.snakechase.app.domain.model.PowerUpType
 import com.snakechase.app.domain.model.RunStats
 import com.snakechase.app.domain.model.ScoreState
+import com.snakechase.app.domain.model.ShieldState
+import com.snakechase.app.domain.model.SkinPerks
+import com.snakechase.app.domain.model.SnakeEntity
+import com.snakechase.app.domain.model.SnakeMode
 import com.snakechase.app.domain.model.SnakeRole
 import com.snakechase.app.domain.model.SnakeSkin
 import com.snakechase.app.domain.model.SoundId
 import com.snakechase.app.domain.model.StageToast
+import com.snakechase.app.domain.model.SteeringMode
 import com.snakechase.app.domain.model.UserSettings
 import com.snakechase.app.domain.model.Vec2
 import com.snakechase.app.domain.repository.SettingsRepository
 import com.snakechase.app.engine.GameEngine
 import com.snakechase.app.engine.ObstacleController
+import com.snakechase.app.engine.ParticleSystem
 import com.snakechase.app.engine.SnakeAI
+import com.snakechase.app.hunt.HuntProgress
 import com.snakechase.app.levels.LevelRegistry
 import com.snakechase.app.levels.LevelStars
+import com.snakechase.app.levels.ScoreBudget
 import com.snakechase.app.online.PendingScore
 import com.snakechase.app.online.UploadQueue
 import com.snakechase.app.platform.AudioManager
 import com.snakechase.app.platform.HapticsManager
 import com.snakechase.app.platform.platformName
 import com.snakechase.app.profile.Economy
+import com.snakechase.app.profile.Lives
 import com.snakechase.app.profile.ProfileRepository
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
@@ -44,15 +60,15 @@ class GameViewModel(
     private val settingsRepository: SettingsRepository,
     private val profiles: ProfileRepository,
     private val uploads: UploadQueue,
-    private val huntProgress: com.snakechase.app.hunt.HuntProgress,
-    private val lives: com.snakechase.app.profile.Lives,
+    private val huntProgress: HuntProgress,
+    private val lives: Lives,
 ) : ViewModel() {
 
     /** Where a revive picks the run back up: the run as it was about half a second before the catch. */
     private var reviveCheckpoint: GameState? = null
 
     /** Every lock goes through this: the judge edition opens them all (config/Edition.kt). */
-    private val unlocks = com.snakechase.app.config.Edition.unlocks
+    private val unlocks = Edition.unlocks
 
     /** A fresh level run: reset this run's tracking (orb-skin goals, the new-best popup). */
     /**
@@ -71,15 +87,15 @@ class GameViewModel(
         virtualCursorPos = checkpoint.player.position
         recentFrames.clear()
         _deathReplay.value = null
-        val shield = com.snakechase.app.domain.model.ActivePowerUp(com.snakechase.app.domain.model.PowerUpType.SHIELD, REVIVE_SHIELD_MS, REVIVE_SHIELD_MS)
-        fun stun(s: com.snakechase.app.domain.model.SnakeEntity) = s.copy(stunRemainingMs = REVIVE_STUN_MS, mode = com.snakechase.app.domain.model.SnakeMode.STUNNED)
+        val shield = ActivePowerUp(PowerUpType.SHIELD, REVIVE_SHIELD_MS, REVIVE_SHIELD_MS)
+        fun stun(s: SnakeEntity) = s.copy(stunRemainingMs = REVIVE_STUN_MS, mode = SnakeMode.STUNNED)
         val current = _state.value
         _state.value = checkpoint.copy(
             phase = GamePhase.PLAYING,
             settings = current.settings,
             score = current.score,
-            activePowerUps = checkpoint.activePowerUps.filter { it.type != com.snakechase.app.domain.model.PowerUpType.SHIELD } + shield,
-            shieldState = com.snakechase.app.domain.model.ShieldState(isActive = true, remainingMs = REVIVE_SHIELD_MS, maxMs = REVIVE_SHIELD_MS),
+            activePowerUps = checkpoint.activePowerUps.filter { it.type != PowerUpType.SHIELD } + shield,
+            shieldState = ShieldState(isActive = true, remainingMs = REVIVE_SHIELD_MS, maxMs = REVIVE_SHIELD_MS),
             primarySnake = checkpoint.primarySnake?.let(::stun),
             splitSnake = checkpoint.splitSnake?.let(::stun),
             extraSnakes = checkpoint.extraSnakes.map(::stun),
@@ -143,7 +159,7 @@ class GameViewModel(
     private fun announceNewBest(s: GameState) {
         if (bestAnnounced || bestToBeat <= 0 || s.score.total <= bestToBeat) return
         bestAnnounced = true
-        val popup = com.snakechase.app.engine.ParticleSystem.spawnScorePopup(s.player.position + Vec2(0f, -48f), "NEW BEST!", 0xFFFFD23F)
+        val popup = ParticleSystem.spawnScorePopup(s.player.position + Vec2(0f, -48f), "NEW BEST!", 0xFFFFD23F)
             .copy(maxLifeMs = 1400L, targetRadius = 22f)
         audioManager.playSfx(SoundId.LEVEL_COMPLETE, 1.5f)
         hapticsManager.trigger(HapticStyle.MEDIUM)
@@ -259,11 +275,11 @@ class GameViewModel(
             }
         }
         viewModelScope.launch {
-            kotlinx.coroutines.flow.combine(
+            combine(
                 settingsRepository.dailyChallengeEpochDay,
                 settingsRepository.dailyChallengeScore,
             ) { epochDay, score ->
-                com.snakechase.app.domain.model.DailyChallengeInfo.getCurrentChallenge(epochDay, score)
+                DailyChallengeInfo.getCurrentChallenge(epochDay, score)
             }.collect { info ->
                 _state.update { it.copy(dailyChallengeInfo = info) }
             }
@@ -317,7 +333,7 @@ class GameViewModel(
                             player = s.player.copy(
                                 isDashing = true,
                                 dashRemainingMs = 180L,
-                                dashCooldownMs = (7000L * com.snakechase.app.domain.model.SkinPerks.of(s.activeOrbSkin).dashCooldownMul).toLong(),
+                                dashCooldownMs = (7000L * SkinPerks.of(s.activeOrbSkin).dashCooldownMul).toLong(),
                             ),
                         )
                     }
@@ -367,7 +383,7 @@ class GameViewModel(
             is GameIntent.FrameTick -> {
                 if (_state.value.phase == GamePhase.PLAYING) {
                     // Apply Joystick Velocity if in Virtual Stick Mode
-                    if (_state.value.settings.steeringMode == com.snakechase.app.domain.model.SteeringMode.VIRTUAL_STICK && joystickVector.length() > 0.05f) {
+                    if (_state.value.settings.steeringMode == SteeringMode.VIRTUAL_STICK && joystickVector.length() > 0.05f) {
                         val dtSec = intent.deltaMs / 1000f
                         // Analog feel: a small tilt creeps, only a full push runs (gentler on the thumb).
                         val tilt = joystickVector.length().coerceAtMost(1f)
@@ -416,7 +432,7 @@ class GameViewModel(
                         audioManager.playSfx(SoundId.BULLET_TIME, 0.6f)
                         hapticsManager.trigger(HapticStyle.HEARTBEAT_URGENT)
                         viewModelScope.launch {
-                            kotlinx.coroutines.delay(DeathReplay.PLAYBACK_MS)
+                            delay(DeathReplay.PLAYBACK_MS)
                             audioManager.playSfx(SoundId.DEATH, 1f)
                             hapticsManager.trigger(HapticStyle.HEAVY)
                         }
@@ -454,7 +470,7 @@ class GameViewModel(
                         _state.update { it.copy(deathsSinceLastRoast = if (roastNow) 0 else lossesSinceRoast) }
                         if (roastNow) {
                             viewModelScope.launch {
-                                kotlinx.coroutines.delay(DeathReplay.PLAYBACK_MS + ROAST_DELAY_MS)
+                                delay(DeathReplay.PLAYBACK_MS + ROAST_DELAY_MS)
                                 if (_state.value.phase != GamePhase.GAME_OVER) return@launch
                                 val roast = audioManager.playMemeRoast()
                                 _state.update { it.copy(lastRoastMeme = roast) }
@@ -664,7 +680,7 @@ class GameViewModel(
                                 stageToast = StageToast(
                                     title = "STAGE ${intent.subStageIndex + 1}: ${targetStage.name.uppercase()}",
                                     subtitle = targetStage.subtitle,
-                                    bonus = com.snakechase.app.levels.ScoreBudget.stageBonus(level, intent.subStageIndex),
+                                    bonus = ScoreBudget.stageBonus(level, intent.subStageIndex),
                                     remainingMs = 3000L,
                                     narrative = level.stageNarratives[intent.subStageIndex],
                                 ),
@@ -769,7 +785,7 @@ class GameViewModel(
         val isNewBest = finalScore > prevBest
 
         // Unlock level skin if first time clearing this level
-        val skinForLevel = com.snakechase.app.domain.model.SnakeSkin.entries
+        val skinForLevel = SnakeSkin.entries
             .firstOrNull { it.unlockedByLevel == currentLevel }
         val alreadyOwned = skinForLevel?.name in profiles.profile.value.unlockedSkins
         val skinToAward = if (skinForLevel != null && !alreadyOwned) skinForLevel else null
@@ -782,7 +798,7 @@ class GameViewModel(
         bonusSkins.forEach { profiles.unlockSkin(it.name) }
         payRun(finalScore, cleared = true, stars = stars)
 
-        val levelResult = com.snakechase.app.domain.model.LevelResult(
+        val levelResult = LevelResult(
             levelId = currentLevel,
             finalScore = finalScore,
             levelScoreMax = maxScore,
@@ -803,7 +819,7 @@ class GameViewModel(
 
         _state.update {
             it.copy(
-                phase = com.snakechase.app.domain.model.GamePhase.LEVEL_VICTORY,
+                phase = GamePhase.LEVEL_VICTORY,
                 levelResult = levelResult,
                 levelStarRatings = newStarRatings,
             )

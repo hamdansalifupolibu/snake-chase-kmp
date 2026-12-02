@@ -21,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -214,7 +215,7 @@ fun ArcadeIconButton(
 }
 
 /** Played by every arcade button press (App.kt provides the game's button sound). */
-val LocalButtonSound = androidx.compose.runtime.staticCompositionLocalOf<() -> Unit> { {} }
+val LocalButtonSound = staticCompositionLocalOf<() -> Unit> { {} }
 
 /** Shared press mechanics: a face sitting on a hard shadow that it sinks into when pressed. */
 @Composable

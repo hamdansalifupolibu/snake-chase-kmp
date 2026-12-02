@@ -140,7 +140,7 @@ val Level5CrucibleCore: LevelConfig = LevelConfig(
                 center = Vec2(300f, 250f),
                 length = 160f,
                 rpm = 16f,
-                theme = com.snakechase.app.domain.model.ObstacleTheme.AMBER,
+                theme = ObstacleTheme.AMBER,
                 unlockSubStage = 5,
             ),
             RotatingBarPlacement(
@@ -148,7 +148,7 @@ val Level5CrucibleCore: LevelConfig = LevelConfig(
                 center = Vec2(500f, 380f),
                 length = 140f,
                 rpm = 18f,
-                theme = com.snakechase.app.domain.model.ObstacleTheme.AMBER,
+                theme = ObstacleTheme.AMBER,
                 unlockSubStage = 6,
             ),
         ),
@@ -156,13 +156,13 @@ val Level5CrucibleCore: LevelConfig = LevelConfig(
             DangerZonePlacement(
                 id = "lava_zone_1",
                 rect = Rect(150f, 150f, 120f, 100f),
-                theme = com.snakechase.app.domain.model.ObstacleTheme.AMBER,
+                theme = ObstacleTheme.AMBER,
                 unlockSubStage = 6,
             ),
             DangerZonePlacement(
                 id = "lava_zone_2",
                 rect = Rect(530f, 340f, 120f, 100f),
-                theme = com.snakechase.app.domain.model.ObstacleTheme.AMBER,
+                theme = ObstacleTheme.AMBER,
                 unlockSubStage = 6,
             ),
         ),

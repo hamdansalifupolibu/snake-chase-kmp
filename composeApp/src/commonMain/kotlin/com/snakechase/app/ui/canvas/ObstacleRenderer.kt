@@ -14,6 +14,7 @@ import com.snakechase.app.domain.model.Obstacle
 import com.snakechase.app.domain.model.ObstacleTheme
 import com.snakechase.app.domain.model.Vec2
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.pow
@@ -1144,7 +1145,7 @@ object ObstacleRenderer {
                     // Glowing ember nodes along arm points
                     for (qi in 2 until poly.size step 2) {
                         val p = poly[qi]
-                        val dotR = 2.1f + ((sin((crack.seed + qi) * 12.9898 + qi * 1.414) * 43758.5453) % 1f).toFloat().let { kotlin.math.abs(it) } * 2.1f
+                        val dotR = 2.1f + ((sin((crack.seed + qi) * 12.9898 + qi * 1.414) * 43758.5453) % 1f).toFloat().let { abs(it) } * 2.1f
                         drawCircle(color = colHot.copy(alpha = 0.4f * lethalA), radius = dotR, center = Offset(p.x, p.y))
                     }
                 }

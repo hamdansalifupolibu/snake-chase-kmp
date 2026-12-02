@@ -11,6 +11,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.snakechase.app.config.AppVersion
+import com.snakechase.app.levels.LevelRegistry
 import com.snakechase.app.ui.theme.ArcadeButton
 import com.snakechase.app.ui.theme.ArcadeDialog
 import com.snakechase.app.ui.theme.ArcadeIcon
@@ -49,7 +51,7 @@ fun AboutOverlay(
         }
         AboutSection("The game") {
             "You're a glowing orb in five living worlds, hunted by snakes that read your moves. Graze past them to build " +
-                "combos, clear ${com.snakechase.app.levels.LevelRegistry.ALL_LEVELS.sumOf { it.subStages.size }} stages, duel friends online, or flip roles and hunt as the snake."
+                "combos, clear ${LevelRegistry.ALL_LEVELS.sumOf { it.subStages.size }} stages, duel friends online, or flip roles and hunt as the snake."
         }
         AboutSection("Made by") {
             "Hamdan Salifu Polibu: Computer Science and Engineering, University of Mines and Technology (UMaT). " +
@@ -63,7 +65,7 @@ fun AboutOverlay(
             ArcadeSectionTitle("Get in touch", color = Banana)
             Text("hamdansalifupolibu@gmail.com", style = displayStyle(15.sp, Banana))
         }
-        Text("Version ${com.snakechase.app.config.AppVersion.NAME} · © 2026 Snake Chase · Hamdan Salifu Polibu", color = Moss, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        Text("Version ${AppVersion.NAME} · © 2026 Snake Chase · Hamdan Salifu Polibu", color = Moss, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         ArcadeButton(text = "Done", fill = Banana, onClick = onClose, modifier = Modifier.align(Alignment.CenterHorizontally))
     }
 }

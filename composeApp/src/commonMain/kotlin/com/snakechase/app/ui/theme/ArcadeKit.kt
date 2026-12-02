@@ -37,6 +37,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -378,7 +379,7 @@ fun ArcadeTextField(
 /** Chunky 0..1 slider: ink-outlined track, lime fill, cream knob. Drag or tap anywhere on it. */
 @Composable
 fun ArcadeSlider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    var widthPx by remember { androidx.compose.runtime.mutableFloatStateOf(1f) }
+    var widthPx by remember { mutableFloatStateOf(1f) }
     val fill = if (enabled) Lime else Moss
     BoxWithConstraints(
         modifier

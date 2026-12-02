@@ -37,9 +37,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
@@ -48,10 +50,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.snakechase.app.domain.model.ALL_LEVELS_GOAL
 import com.snakechase.app.domain.model.OrbSkin
+import com.snakechase.app.domain.model.SkinPerks
 import com.snakechase.app.domain.model.SkinRarity
 import com.snakechase.app.domain.model.SnakeSkin
+import com.snakechase.app.domain.model.SoundId
+import com.snakechase.app.platform.AudioManager
 import com.snakechase.app.profile.Economy
 import com.snakechase.app.ui.canvas.OrbPainter
+import com.snakechase.app.ui.canvas.SkinAuras
 import com.snakechase.app.ui.canvas.SkinPainter
 import com.snakechase.app.ui.theme.ArcadeButton
 import com.snakechase.app.ui.theme.ArcadeChoiceRow
@@ -70,6 +76,7 @@ import com.snakechase.app.ui.theme.OutlinedText
 import com.snakechase.app.ui.theme.RatingStar
 import com.snakechase.app.ui.theme.Sky
 import com.snakechase.app.ui.theme.displayStyle
+import org.koin.compose.koinInject
 import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -188,7 +195,7 @@ private fun SnakeShop(
             }
             NamePlate(selected.displayName, selected.rarity)
             Text(selected.description, color = Cream, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-            com.snakechase.app.domain.model.SkinPerks.of(selected).let { p ->
+            SkinPerks.of(selected).let { p ->
                 SkinRatings(listOf("Speed" to p.speed, "Agility" to p.agility, "Reach" to p.reach), p.trait + " · when you're the snake")
             }
             ArcadeInset(Modifier.fillMaxWidth()) {
@@ -233,7 +240,7 @@ private fun OrbShop(
             }
             NamePlate(selected.displayName, selected.rarity)
             Text(selected.description, color = Cream, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-            com.snakechase.app.domain.model.SkinPerks.of(selected).let { p ->
+            SkinPerks.of(selected).let { p ->
                 SkinRatings(listOf("Speed" to p.speed, "Dash" to p.dash, "Graze" to p.graze), p.trait)
             }
             ArcadeInset(Modifier.fillMaxWidth()) {
@@ -308,7 +315,7 @@ fun OrbPreview(orb: OrbSkin, modifier: Modifier = Modifier, dimmed: Boolean = fa
         val trail = List(12) { k -> at(t - k * 0.045f) }
         with(OrbPainter) {
             drawOrbTrail(trail, r, orb, t)
-            with(com.snakechase.app.ui.canvas.SkinAuras) { drawOrbAura(trail[0], r, orb, t) }
+            with(SkinAuras) { drawOrbAura(trail[0], r, orb, t) }
             drawOrbCore(trail[0], r, orb, t)
         }
     }
@@ -332,7 +339,7 @@ private fun Showcase(rarity: SkinRarity, modifier: Modifier, content: @Composabl
     }
 }
 
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawRays(c: Offset, len: Float, color: Color, count: Int) {
+private fun DrawScope.drawRays(c: Offset, len: Float, color: Color, count: Int) {
     val half = (PI / count / 2).toFloat()
     for (k in 0 until count) {
         val a = (2 * PI * k / count).toFloat()
@@ -441,10 +448,10 @@ private fun UnlockCelebration(
     preview: @Composable () -> Unit,
 ) {
     val pop = remember { Animatable(0.3f) }
-    val audio = org.koin.compose.koinInject<com.snakechase.app.platform.AudioManager>()
+    val audio = koinInject<AudioManager>()
     LaunchedEffect(name) {
         // A soft, warm chime for every new skin or orb.
-        audio.playSfx(com.snakechase.app.domain.model.SoundId.UNLOCK)
+        audio.playSfx(SoundId.UNLOCK)
         pop.snapTo(0.3f)
         pop.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 260f))
     }
@@ -464,7 +471,7 @@ private fun UnlockCelebration(
                 val y = ((seed + fall * (0.6f + (i % 5) * 0.12f)) % 1f) * size.height
                 val x = ((i * 53) % 100 / 100f) * size.width + sin(fall * 6.28f + i) * 20f
                 rotate(fall * 720f + i * 40f, Offset(x, y)) {
-                    drawRect(palette[i % palette.size], Offset(x - 5f, y - 3f), androidx.compose.ui.geometry.Size(10f, 6f))
+                    drawRect(palette[i % palette.size], Offset(x - 5f, y - 3f), Size(10f, 6f))
                 }
             }
         }
@@ -496,16 +503,16 @@ private fun UnlockCelebration(
 /** A skin's three ratings as 5-segment bars, plus its trait (see SkinPerks). */
 @Composable
 private fun SkinRatings(stats: List<Pair<String, Int>>, trait: String) {
-    androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         for ((label, value) in stats) {
-            androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(label, color = Cream.copy(alpha = 0.8f), fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(56.dp))
                 for (i in 1..5) {
-                    androidx.compose.foundation.layout.Box(
+                    Box(
                         Modifier
                             .padding(end = 3.dp)
                             .size(width = 18.dp, height = 8.dp)
-                            .background(if (i <= value) Lime else Cream.copy(alpha = 0.18f), androidx.compose.foundation.shape.RoundedCornerShape(3.dp)),
+                            .background(if (i <= value) Lime else Cream.copy(alpha = 0.18f), RoundedCornerShape(3.dp)),
                     )
                 }
             }

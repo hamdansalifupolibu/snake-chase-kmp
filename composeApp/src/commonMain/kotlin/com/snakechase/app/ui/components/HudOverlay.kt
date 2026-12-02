@@ -1,7 +1,9 @@
 package com.snakechase.app.ui.components
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -29,11 +31,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.snakechase.app.domain.model.GameState
 import com.snakechase.app.domain.model.PowerUpType
 import com.snakechase.app.levels.LevelRegistry
+import com.snakechase.app.platform.isKeyboardPrimary
 import com.snakechase.app.ui.theme.ArcadeIcon
 import com.snakechase.app.ui.theme.ArcadeIconButton
 import com.snakechase.app.ui.theme.ArcadeIconView
@@ -49,6 +53,8 @@ import com.snakechase.app.ui.theme.Sky
 import com.snakechase.app.ui.theme.Tangerine
 import com.snakechase.app.ui.theme.displayStyle
 import com.snakechase.app.util.toFixed
+import kotlinx.coroutines.delay
+import kotlin.math.abs
 
 /** In-run heads-up display: cream sticker chips that stay out of the arena's middle. */
 @Composable
@@ -164,13 +170,13 @@ fun HudOverlay(
             val shown = remember(toast.title, toast.subtitle) { Animatable(0f) }
             LaunchedEffect(toast.title, toast.subtitle) {
                 shown.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 420f))
-                kotlinx.coroutines.delay(STAGE_BANNER_HOLD_MS)
-                shown.animateTo(0f, androidx.compose.animation.core.tween(380))
+                delay(STAGE_BANNER_HOLD_MS)
+                shown.animateTo(0f, tween(380))
             }
             // Never hide the action: when the orb is up near the banner, it turns see-through.
             val p = state.player.position
-            val orbBehind = p.y < state.arenaSize.y * 0.4f && kotlin.math.abs(p.x - state.arenaSize.x / 2f) < state.arenaSize.x * 0.3f
-            val see by androidx.compose.animation.core.animateFloatAsState(if (orbBehind) 0.28f else 1f, label = "see")
+            val orbBehind = p.y < state.arenaSize.y * 0.4f && abs(p.x - state.arenaSize.x / 2f) < state.arenaSize.x * 0.3f
+            val see by animateFloatAsState(if (orbBehind) 0.28f else 1f, label = "see")
             if (shown.value > 0.01f) {
                 Row(
                     Modifier
@@ -251,7 +257,7 @@ private fun DashHint() {
     HudChip(fill = Banana, padH = 10.dp) {
         Text("Snake close? Dash!", style = displayStyle(14.sp, Ink))
         Text(
-            if (com.snakechase.app.platform.isKeyboardPrimary) "A quick burst it can't catch (Space)" else "A quick burst it can't catch",
+            if (isKeyboardPrimary) "A quick burst it can't catch (Space)" else "A quick burst it can't catch",
             color = Ink.copy(alpha = 0.8f),
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
@@ -260,7 +266,7 @@ private fun DashHint() {
 }
 
 @Composable
-private fun HudChip(fill: Color = Cream, padH: androidx.compose.ui.unit.Dp = 12.dp, content: @Composable ColumnScope.() -> Unit) {
+private fun HudChip(fill: Color = Cream, padH: Dp = 12.dp, content: @Composable ColumnScope.() -> Unit) {
     ArcadePanel(fill = fill, shape = RoundedCornerShape(14.dp), shadow = 3.dp) {
         Column(Modifier.padding(horizontal = padH, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally, content = content)
     }

@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.rotate
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.floor
 import kotlin.math.sin
 
 /** One firework: where it pops (px, in the layer's own space), its colour and when. */
@@ -125,7 +126,7 @@ fun SunRays(color: Color, modifier: Modifier = Modifier, rays: Int = 14, periodM
 /** Cheap stable pseudo-random in 0..1, so every piece keeps its own path frame to frame. */
 private fun hash(i: Int): Float {
     val x = sin(i * 12.9898f + 78.233f) * 43758.547f
-    return x - kotlin.math.floor(x)
+    return x - floor(x)
 }
 
 private fun DrawScope.drawConfetti(t: Float, palette: List<Color>, seconds: Float, pieces: Int) {

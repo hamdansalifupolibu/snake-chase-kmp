@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.snakechase.app.domain.model.Vec2
 import kotlinx.coroutines.launch
+import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
@@ -142,7 +143,7 @@ fun VirtualJoystick(
             val knobRadius = outerRadius * 0.38f
 
             val currentDist = sqrt(currentKnobX * currentKnobX + currentKnobY * currentKnobY)
-            val currentAngleDeg = (atan2(currentKnobY.toDouble(), currentKnobX.toDouble()) * 180.0 / kotlin.math.PI).toFloat()
+            val currentAngleDeg = (atan2(currentKnobY.toDouble(), currentKnobX.toDouble()) * 180.0 / PI).toFloat()
 
             // Sticker-style stick: jungle base on a hard ink shadow, cream arrows, banana knob.
             val ink = Color(0xFF0E1F17)
@@ -181,7 +182,7 @@ private fun DrawScope.drawDirectionalTriangle(
     size: Float,
     isActive: Boolean,
 ) {
-    val rad = (directionAngle.toDouble() * kotlin.math.PI / 180.0)
+    val rad = (directionAngle.toDouble() * PI / 180.0)
     val tip = center + Offset((cos(rad) * size * 1.1f).toFloat(), (sin(rad) * size * 1.1f).toFloat())
     val baseLeft = center + Offset((cos(rad + 2.4) * size * 0.9f).toFloat(), (sin(rad + 2.4) * size * 0.9f).toFloat())
     val baseRight = center + Offset((cos(rad - 2.4) * size * 0.9f).toFloat(), (sin(rad - 2.4) * size * 0.9f).toFloat())

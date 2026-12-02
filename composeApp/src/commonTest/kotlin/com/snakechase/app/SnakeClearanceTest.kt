@@ -4,6 +4,7 @@ import com.snakechase.app.domain.model.GamePhase
 import com.snakechase.app.domain.model.GameState
 import com.snakechase.app.domain.model.Obstacle
 import com.snakechase.app.domain.model.PlayerOrb
+import com.snakechase.app.domain.model.SnakeMode
 import com.snakechase.app.domain.model.SnakeRole
 import com.snakechase.app.domain.model.Vec2
 import com.snakechase.app.engine.GameEngine
@@ -76,7 +77,7 @@ class SnakeClearanceTest {
         snake = SnakeAI.updateSnake(snake, orb, cfg.personality, cfg.segmentSpacing, 20_000L, 0.016f)
         assertEquals(0L, snake.stunRemainingMs)
         assertTrue(!snake.isStunned)
-        assertEquals(com.snakechase.app.domain.model.SnakeMode.CHASE, snake.mode)
+        assertEquals(SnakeMode.CHASE, snake.mode)
     }
 
     /**

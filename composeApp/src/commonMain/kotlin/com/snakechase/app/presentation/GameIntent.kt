@@ -1,5 +1,7 @@
 package com.snakechase.app.presentation
 
+import com.snakechase.app.domain.model.OrbSkin
+import com.snakechase.app.domain.model.SnakeSkin
 import com.snakechase.app.domain.model.UserSettings
 import com.snakechase.app.domain.model.Vec2
 
@@ -40,7 +42,7 @@ sealed class GameIntent {
     /** The slow-motion catch replay finished: show the game-over panel. */
     object DeathReplayDone : GameIntent()
 
-    data class PlayerAimAt(val pos: com.snakechase.app.domain.model.Vec2) : GameIntent()
+    data class PlayerAimAt(val pos: Vec2) : GameIntent()
 
     // Settings Overlay & Persistence
     object OpenSettings : GameIntent()
@@ -63,10 +65,10 @@ sealed class GameIntent {
     // Snake Skin Locker & Wardrobe Overlay
     object OpenSkinSelect : GameIntent()
     object CloseSkinSelect : GameIntent()
-    data class EquipSkin(val skin: com.snakechase.app.domain.model.SnakeSkin) : GameIntent()
-    data class BuySkin(val skin: com.snakechase.app.domain.model.SnakeSkin) : GameIntent()
-    data class EquipOrb(val orb: com.snakechase.app.domain.model.OrbSkin) : GameIntent()
-    data class BuyOrb(val orb: com.snakechase.app.domain.model.OrbSkin) : GameIntent()
+    data class EquipSkin(val skin: SnakeSkin) : GameIntent()
+    data class BuySkin(val skin: SnakeSkin) : GameIntent()
+    data class EquipOrb(val orb: OrbSkin) : GameIntent()
+    data class BuyOrb(val orb: OrbSkin) : GameIntent()
 
     /** The first orb skin waiting in [com.snakechase.app.domain.model.GameState.newOrbSkins] was celebrated. */
     object OrbCelebrationSeen : GameIntent()

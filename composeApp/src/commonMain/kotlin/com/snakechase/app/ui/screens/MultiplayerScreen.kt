@@ -22,12 +22,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.snakechase.app.config.Edition
 import com.snakechase.app.domain.model.ARENA_TIERS
 import com.snakechase.app.domain.model.DuelMatchResult
 import com.snakechase.app.domain.model.DuelMode
+import com.snakechase.app.domain.model.DuelNetworkMessage
 import com.snakechase.app.domain.model.DuelPause
 import com.snakechase.app.domain.model.DuelPhase
+import com.snakechase.app.domain.model.GameState
 import com.snakechase.app.domain.model.MultiplayerRole
+import com.snakechase.app.domain.model.SkinPerks
+import com.snakechase.app.domain.model.SoundId
 import com.snakechase.app.domain.model.SteeringMode
 import com.snakechase.app.domain.model.Vec2
 import com.snakechase.app.engine.MultiplayerEngine
@@ -49,13 +54,26 @@ import com.snakechase.app.online.UploadQueue
 import com.snakechase.app.platform.AudioManager
 import com.snakechase.app.platform.HapticsManager
 import com.snakechase.app.platform.platformName
+import com.snakechase.app.presentation.DeathReplay
 import com.snakechase.app.profile.Economy
 import com.snakechase.app.profile.ProfileRepository
+import com.snakechase.app.share.ShareCardData
+import com.snakechase.app.share.ShareCards
+import com.snakechase.app.share.ShareIdentity
+import com.snakechase.app.ui.components.CelebrationLayer
+import com.snakechase.app.ui.components.JungleBackdrop
+import com.snakechase.app.ui.components.rememberCelebrationState
+import com.snakechase.app.ui.share.SharePage
 import com.snakechase.app.ui.theme.ArcadeButton
+import com.snakechase.app.ui.theme.ArcadeChip
 import com.snakechase.app.ui.theme.ArcadeDialog
 import com.snakechase.app.ui.theme.ArcadeIcon
+import com.snakechase.app.ui.theme.Banana
 import com.snakechase.app.ui.theme.BaseNavy
+import com.snakechase.app.ui.theme.Berry
 import com.snakechase.app.ui.theme.Cream
+import com.snakechase.app.ui.theme.Lime
+import com.snakechase.app.ui.theme.Sky
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -136,7 +154,7 @@ fun MultiplayerScreen(
     var rivalInputPos by remember { mutableStateOf<Vec2?>(null) } // Pass & Play second finger
     var lastFrameTimeMs by remember { mutableStateOf(0L) }
     var showQuickChatPanel by remember { mutableStateOf(false) }
-    var duelShare by remember { mutableStateOf<com.snakechase.app.share.ShareCardData?>(null) }
+    var duelShare by remember { mutableStateOf<ShareCardData?>(null) }
     var showAiDifficultyModal by remember { mutableStateOf(false) }
 
     // ─── Online ghost duel state ───
@@ -147,9 +165,9 @@ fun MultiplayerScreen(
     // ─── Wallet: the arena tier whose entry fee is currently staked (null = friendly match) ───
     val profile = profiles?.profile?.collectAsState()?.value
     // What I wear, shared with my rival (and spectators) in live matches.
-    session.localLook = com.snakechase.app.domain.model.DuelNetworkMessage.Look(
-        snake = com.snakechase.app.config.Edition.unlocks.wornSkin(profile?.activeSkin.orEmpty(), profile?.unlockedSkins.orEmpty()).name,
-        orb = com.snakechase.app.config.Edition.unlocks.wornOrb(profile?.activeOrb.orEmpty(), profile?.unlockedOrbs.orEmpty()).name,
+    session.localLook = DuelNetworkMessage.Look(
+        snake = Edition.unlocks.wornSkin(profile?.activeSkin.orEmpty(), profile?.unlockedSkins.orEmpty()).name,
+        orb = Edition.unlocks.wornOrb(profile?.activeOrb.orEmpty(), profile?.unlockedOrbs.orEmpty()).name,
     )
     val isOffline = connectivity?.online?.collectAsState()?.value == false
     var stakedTier by remember { mutableStateOf<Int?>(null) }
@@ -368,10 +386,10 @@ fun MultiplayerScreen(
                             val rival = if (duelState.isNetworkMatch) session.rivalInputPos else rivalInputPos
                             val roundBefore = duelState.round
                             // My worn skins' perks (the engine only uses them against the AI).
-                            val unlocks = com.snakechase.app.config.Edition.unlocks
+                            val unlocks = Edition.unlocks
                             val withPerks = duelState.copy(
-                                localSnakePerk = com.snakechase.app.domain.model.SkinPerks.of(unlocks.wornSkin(profile?.activeSkin.orEmpty(), profile?.unlockedSkins.orEmpty())),
-                                localOrbPerk = com.snakechase.app.domain.model.SkinPerks.of(unlocks.wornOrb(profile?.activeOrb.orEmpty(), profile?.unlockedOrbs.orEmpty())),
+                                localSnakePerk = SkinPerks.of(unlocks.wornSkin(profile?.activeSkin.orEmpty(), profile?.unlockedSkins.orEmpty())),
+                                localOrbPerk = SkinPerks.of(unlocks.wornOrb(profile?.activeOrb.orEmpty(), profile?.unlockedOrbs.orEmpty())),
                             )
                             val result = MultiplayerEngine.tick(withPerks, localInputPos, rival, deltaMs)
                             duelState = result.newState
@@ -419,11 +437,11 @@ fun MultiplayerScreen(
             // Same rhythm as the levels' 3-2-1-Go, so a match never starts out of nowhere.
             for (n in 3 downTo 1) {
                 duelState = duelState.copy(countdownCount = n)
-                audioManager.playSfx(com.snakechase.app.domain.model.SoundId.COUNTDOWN_TICK)
+                audioManager.playSfx(SoundId.COUNTDOWN_TICK)
                 delay(COUNTDOWN_STEP_MS)
             }
             duelState = duelState.copy(countdownCount = 0) // "Go!"
-            audioManager.playSfx(com.snakechase.app.domain.model.SoundId.COUNTDOWN_GO)
+            audioManager.playSfx(SoundId.COUNTDOWN_GO)
             delay(GO_HOLD_MS)
             duelState = duelState.copy(phase = DuelPhase.ROUND_PLAYING)
         }
@@ -456,8 +474,8 @@ fun MultiplayerScreen(
 
     // Slow-motion catch replay (as in the levels): the arena's last half second is kept; when a
     // round ends with the snake on the prey, it plays back zooming in on the bite.
-    val recentFrames = remember { ArrayDeque<com.snakechase.app.domain.model.GameState>() }
-    var catchReplay by remember { mutableStateOf<com.snakechase.app.presentation.DeathReplay?>(null) }
+    val recentFrames = remember { ArrayDeque<GameState>() }
+    var catchReplay by remember { mutableStateOf<DeathReplay?>(null) }
     var wasPlaying by remember { mutableStateOf(false) }
     LaunchedEffect(duelState.phase) {
         val playing = duelState.phase == DuelPhase.ROUND_PLAYING
@@ -466,11 +484,11 @@ fun MultiplayerScreen(
             val head = last.primarySnake?.headPosition
             val caught = head != null && head.distanceTo(last.player.position) < CAUGHT_DISTANCE
             if (caught) {
-                catchReplay = com.snakechase.app.presentation.DeathReplay(recentFrames.toList(), last.player.position)
+                catchReplay = DeathReplay(recentFrames.toList(), last.player.position)
                 val iHunted = duelState.localRole == MultiplayerRole.SNAKE && !duelState.isSpectator
-                audioManager.playSfx(com.snakechase.app.domain.model.SoundId.BULLET_TIME, 0.6f)
-                delay(com.snakechase.app.presentation.DeathReplay.PLAYBACK_MS)
-                audioManager.playSfx(if (iHunted) com.snakechase.app.domain.model.SoundId.STAR_3 else com.snakechase.app.domain.model.SoundId.DEATH)
+                audioManager.playSfx(SoundId.BULLET_TIME, 0.6f)
+                delay(DeathReplay.PLAYBACK_MS)
+                audioManager.playSfx(if (iHunted) SoundId.STAR_3 else SoundId.DEATH)
             }
         }
         if (!playing) recentFrames.clear()
@@ -485,7 +503,7 @@ fun MultiplayerScreen(
         val isCompact = maxHeight < 500.dp
 
         // Same drawn jungle as the main menu.
-        com.snakechase.app.ui.components.JungleBackdrop()
+        JungleBackdrop()
 
         when (duelState.phase) {
             DuelPhase.MODE_SELECT -> {
@@ -604,8 +622,8 @@ fun MultiplayerScreen(
             DuelPhase.ROUND_TRANSITION,
             -> {
                 DuelArenaView(
-                    mySkin = com.snakechase.app.config.Edition.unlocks.wornSkin(profile?.activeSkin.orEmpty(), profile?.unlockedSkins.orEmpty()),
-                    myOrb = com.snakechase.app.config.Edition.unlocks.wornOrb(profile?.activeOrb.orEmpty(), profile?.unlockedOrbs.orEmpty()),
+                    mySkin = Edition.unlocks.wornSkin(profile?.activeSkin.orEmpty(), profile?.unlockedSkins.orEmpty()),
+                    myOrb = Edition.unlocks.wornOrb(profile?.activeOrb.orEmpty(), profile?.unlockedOrbs.orEmpty()),
                     state = duelState,
                     isCompact = isCompact,
                     localInputPos = localInputPos,
@@ -627,7 +645,7 @@ fun MultiplayerScreen(
                     pauseMsLeft = pauseLeftMs,
                     onFrame = { f ->
                         recentFrames.addLast(f)
-                        while (recentFrames.size > com.snakechase.app.presentation.DeathReplay.FRAMES) recentFrames.removeFirst()
+                        while (recentFrames.size > DeathReplay.FRAMES) recentFrames.removeFirst()
                     },
                 )
                 if (forfeitedByPause) {
@@ -670,16 +688,16 @@ fun MultiplayerScreen(
                         state = duelState,
                         isCompact = isCompact,
                         onShare = {
-                            duelShare = com.snakechase.app.share.ShareCards.duel(
+                            duelShare = ShareCards.duel(
                                 result = result,
                                 arenaLevelId = duelArenaLevel(duelState.selectedTierIndex),
                                 vsAi = duelState.mode == DuelMode.VS_AI_RIVAL,
-                                player = com.snakechase.app.share.ShareIdentity(
+                                player = ShareIdentity(
                                     // The name the match itself used, so the card tells it from my side.
                                     name = localName,
                                     avatar = profile?.avatar ?: 0,
-                                    skin = com.snakechase.app.config.Edition.unlocks.wornSkin(profile?.activeSkin.orEmpty(), profile?.unlockedSkins.orEmpty()),
-                                    orb = com.snakechase.app.config.Edition.unlocks.wornOrb(profile?.activeOrb.orEmpty(), profile?.unlockedOrbs.orEmpty()),
+                                    skin = Edition.unlocks.wornSkin(profile?.activeSkin.orEmpty(), profile?.unlockedSkins.orEmpty()),
+                                    orb = Edition.unlocks.wornOrb(profile?.activeOrb.orEmpty(), profile?.unlockedOrbs.orEmpty()),
                                 ),
                             )
                         },
@@ -699,10 +717,10 @@ fun MultiplayerScreen(
                     )
                     // A win rains confetti over the result card (it only draws: buttons still work).
                     if (result.isLocalWinner && !duelState.isSpectator) {
-                        val fx = com.snakechase.app.ui.components.rememberCelebrationState()
-                        com.snakechase.app.ui.components.CelebrationLayer(
+                        val fx = rememberCelebrationState()
+                        CelebrationLayer(
                             fx,
-                            listOf(com.snakechase.app.ui.theme.Banana, com.snakechase.app.ui.theme.Lime, com.snakechase.app.ui.theme.Sky, com.snakechase.app.ui.theme.Cream, com.snakechase.app.ui.theme.Berry),
+                            listOf(Banana, Lime, Sky, Cream, Berry),
                             Modifier.fillMaxSize(),
                         )
                     }
@@ -710,7 +728,7 @@ fun MultiplayerScreen(
             }
         }
 
-        duelShare?.let { com.snakechase.app.ui.share.SharePage(it) { duelShare = null } }
+        duelShare?.let { SharePage(it) { duelShare = null } }
 
         if (showAiDifficultyModal) {
             AiDifficultySelectorModal(
@@ -738,10 +756,10 @@ fun MultiplayerScreen(
                 else -> null
             }
             if (text != null) {
-                com.snakechase.app.ui.theme.ArcadeChip(
+                ArcadeChip(
                     text,
-                    fill = com.snakechase.app.ui.theme.Banana,
-                    icon = com.snakechase.app.ui.theme.ArcadeIcon.Refresh,
+                    fill = Banana,
+                    icon = ArcadeIcon.Refresh,
                     modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 18.dp),
                 )
             }
@@ -780,7 +798,7 @@ fun MultiplayerScreen(
         }
 
         catchReplay?.let { r ->
-            com.snakechase.app.ui.screens.DeathReplayView(r) { catchReplay = null }
+            DeathReplayView(r) { catchReplay = null }
         }
     }
 }

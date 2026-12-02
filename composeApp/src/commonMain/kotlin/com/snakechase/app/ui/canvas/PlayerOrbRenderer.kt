@@ -1,13 +1,17 @@
 package com.snakechase.app.ui.canvas
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import com.snakechase.app.domain.model.OrbSkin
 import com.snakechase.app.domain.model.PlayerOrb
+import com.snakechase.app.domain.model.PowerUpOrb
+import com.snakechase.app.domain.model.ShieldOrb
 import com.snakechase.app.levels.CursorThemeConfig
+import kotlin.math.sin
 
 object PlayerOrbRenderer {
 
@@ -56,7 +60,7 @@ object PlayerOrbRenderer {
                     comboMultiplier >= 2.0f -> Color(0xFFFFD700) // 2x Pure Gold
                     else -> Color(0xFF00E5FF) // 1.5x Electric Cyan
                 }
-                val pulse = 1f + kotlin.math.sin(player.pulsePhase * 2f) * 0.14f
+                val pulse = 1f + sin(player.pulsePhase * 2f) * 0.14f
                 val auraRadius = player.radius * (1.75f * pulse)
 
                 drawCircle(
@@ -92,7 +96,7 @@ object PlayerOrbRenderer {
                     sweepAngle = sweep,
                     useCenter = false,
                     topLeft = Offset(centerOffset.x - dashRadius, centerOffset.y - dashRadius),
-                    size = androidx.compose.ui.geometry.Size(dashRadius * 2f, dashRadius * 2f),
+                    size = Size(dashRadius * 2f, dashRadius * 2f),
                     style = Stroke(width = 2.0f),
                 )
             } else {
@@ -251,10 +255,10 @@ object PlayerOrbRenderer {
     /**
      * Renders a glowing pulsing circular Shield Power-Up Orb on the arena floor.
      */
-    fun drawShieldOrb(drawScope: DrawScope, orb: com.snakechase.app.domain.model.ShieldOrb) {
+    fun drawShieldOrb(drawScope: DrawScope, orb: ShieldOrb) {
         with(drawScope) {
             val centerOffset = Offset(orb.position.x, orb.position.y)
-            val pulse = 1f + kotlin.math.sin(orb.pulsePhase) * 0.12f
+            val pulse = 1f + sin(orb.pulsePhase) * 0.12f
             val baseRadius = orb.radius * pulse
 
             // Outer soft glow bloom
@@ -307,13 +311,13 @@ object PlayerOrbRenderer {
 
     fun drawPowerUpOrb(
         drawScope: DrawScope,
-        orb: com.snakechase.app.domain.model.PowerUpOrb,
+        orb: PowerUpOrb,
     ) {
         if (orb.isCollected) return
 
         with(drawScope) {
             val centerOffset = Offset(orb.position.x, orb.position.y)
-            val pulse = 1f + kotlin.math.sin(orb.pulsePhase) * 0.16f
+            val pulse = 1f + sin(orb.pulsePhase) * 0.16f
             val baseRadius = orb.radius * pulse
             val color = Color(orb.type.colorArgb)
 

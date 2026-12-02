@@ -1,5 +1,6 @@
 package com.snakechase.app.engine
 
+import com.snakechase.app.domain.model.AiDifficulty
 import com.snakechase.app.domain.model.DuelMatchResult
 import com.snakechase.app.domain.model.DuelMode
 import com.snakechase.app.domain.model.DuelPhase
@@ -14,6 +15,7 @@ import com.snakechase.app.domain.model.SnakeSegment
 import com.snakechase.app.domain.model.Vec2
 import com.snakechase.app.network.firebase.FirebaseConfig
 import com.snakechase.app.util.formatSeconds
+import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.max
@@ -33,10 +35,10 @@ object MultiplayerEngine {
     private const val PREY_SPEED = 300f
 
     /** A human prey's speed against the AI: a comfortable edge on Easy, a thin one on Hard. */
-    fun humanPreySpeed(d: com.snakechase.app.domain.model.AiDifficulty): Float = PREY_SPEED * when (d) {
-        com.snakechase.app.domain.model.AiDifficulty.EASY -> 1.1f
-        com.snakechase.app.domain.model.AiDifficulty.MODERATE -> 1.08f
-        com.snakechase.app.domain.model.AiDifficulty.HARD -> 1.05f
+    fun humanPreySpeed(d: AiDifficulty): Float = PREY_SPEED * when (d) {
+        AiDifficulty.EASY -> 1.1f
+        AiDifficulty.MODERATE -> 1.08f
+        AiDifficulty.HARD -> 1.05f
     }
 
     /** The AI snake reaches full speed this long into a round. */
@@ -61,7 +63,7 @@ object MultiplayerEngine {
         player2Name: String,
         arenaSize: Vec2 = Vec2(800f, 600f),
         roomCode: String = "",
-        difficulty: com.snakechase.app.domain.model.AiDifficulty = com.snakechase.app.domain.model.AiDifficulty.MODERATE,
+        difficulty: AiDifficulty = AiDifficulty.MODERATE,
     ): MultiplayerState {
         val userIsSnake = mode == DuelMode.VS_AI_RIVAL
         val (initialSnake, initialPrey) = roundStart(arenaSize)
@@ -252,7 +254,7 @@ object MultiplayerEngine {
             val turnRate = state.humanTurnRate * snakePerk.agilityMul * dt // near-instant in duels; slower ("heavier") in Snake Hunt
             newAngle = currentAngle + angleDiff.coerceIn(-turnRate, turnRate)
             // Slow down while still turning hard, so the body bends instead of sliding sideways.
-            val facing = kotlin.math.cos(normalizeAngle(targetAngle - newAngle)).coerceAtLeast(0.25f)
+            val facing = cos(normalizeAngle(targetAngle - newAngle)).coerceAtLeast(0.25f)
             stepLen = min(dist, SNAKE_SPEED * snakePerk.speedMul * dt) * facing
         }
 
@@ -493,10 +495,10 @@ object MultiplayerEngine {
     /** How the AI hunts when it is the snake: Easy is slow, lazy and only chases where you are. */
     internal data class AiSnakeTuning(val speed: Float, val turnRate: Float, val lookaheadSec: Float)
 
-    internal fun aiSnakeTuning(d: com.snakechase.app.domain.model.AiDifficulty) = when (d) {
-        com.snakechase.app.domain.model.AiDifficulty.EASY -> AiSnakeTuning(speed = 0.6f, turnRate = 2.6f, lookaheadSec = 0f)
-        com.snakechase.app.domain.model.AiDifficulty.MODERATE -> AiSnakeTuning(speed = 0.8f, turnRate = 3.6f, lookaheadSec = 0.12f)
-        com.snakechase.app.domain.model.AiDifficulty.HARD -> AiSnakeTuning(speed = 1.02f, turnRate = 5.2f, lookaheadSec = 0.3f)
+    internal fun aiSnakeTuning(d: AiDifficulty) = when (d) {
+        AiDifficulty.EASY -> AiSnakeTuning(speed = 0.6f, turnRate = 2.6f, lookaheadSec = 0f)
+        AiDifficulty.MODERATE -> AiSnakeTuning(speed = 0.8f, turnRate = 3.6f, lookaheadSec = 0.12f)
+        AiDifficulty.HARD -> AiSnakeTuning(speed = 1.02f, turnRate = 5.2f, lookaheadSec = 0.3f)
     }
 
     /** Skin perks apply only against the AI and in Snake Hunt; online and pass & play are cosmetic. */
@@ -508,8 +510,8 @@ object MultiplayerEngine {
 
     private fun normalizeAngle(angle: Float): Float {
         var a = angle
-        while (a > kotlin.math.PI) a -= (2 * kotlin.math.PI).toFloat()
-        while (a < -kotlin.math.PI) a += (2 * kotlin.math.PI).toFloat()
+        while (a > PI) a -= (2 * PI).toFloat()
+        while (a < -PI) a += (2 * PI).toFloat()
         return a
     }
 }

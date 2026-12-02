@@ -1,5 +1,9 @@
 package com.snakechase.app
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -8,6 +12,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -18,6 +23,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.snakechase.app.domain.model.GamePhase
+import com.snakechase.app.domain.model.SoundId
+import com.snakechase.app.hunt.HuntProgress
 import com.snakechase.app.network.ConnectivityMonitor
 import com.snakechase.app.network.OnlineRooms
 import com.snakechase.app.online.OnlineDuelRepository
@@ -26,18 +33,35 @@ import com.snakechase.app.platform.AudioManager
 import com.snakechase.app.platform.HapticsManager
 import com.snakechase.app.presentation.GameIntent
 import com.snakechase.app.presentation.GameViewModel
+import com.snakechase.app.profile.PlayerCard
+import com.snakechase.app.share.ShareCardData
+import com.snakechase.app.share.ShareCards
+import com.snakechase.app.share.ShareIdentity
 import com.snakechase.app.ui.components.DailyRewardDialog
+import com.snakechase.app.ui.components.LaunchScreen
+import com.snakechase.app.ui.components.LevelArt
 import com.snakechase.app.ui.components.OfflineBanner
 import com.snakechase.app.ui.components.ProfileEditor
+import com.snakechase.app.ui.components.ProfilePage
 import com.snakechase.app.ui.components.RotateDeviceGuard
 import com.snakechase.app.ui.components.WelcomeTour
+import com.snakechase.app.ui.components.levelLook
+import com.snakechase.app.ui.screens.DeathReplayView
 import com.snakechase.app.ui.screens.GameOverScreen
 import com.snakechase.app.ui.screens.GameScreen
+import com.snakechase.app.ui.screens.LevelVictoryScreen
 import com.snakechase.app.ui.screens.MenuScreen
 import com.snakechase.app.ui.screens.MultiplayerScreen
+import com.snakechase.app.ui.screens.SnakeHuntScreen
+import com.snakechase.app.ui.share.SharePage
 import com.snakechase.app.ui.theme.BaseNavy
+import com.snakechase.app.ui.theme.LocalButtonSound
+import com.snakechase.app.ui.theme.LocalPanelAccent
+import com.snakechase.app.ui.theme.LocalPanelFill
 import com.snakechase.app.ui.theme.SnakeChaseTheme
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -55,7 +79,7 @@ fun App() {
             color = BaseNavy,
         ) {
             // Start loading the five level paintings now, while the launch screen is up (see LevelArt).
-            com.snakechase.app.ui.components.LevelArt.preload()
+            LevelArt.preload()
             val viewModel = koinViewModel<GameViewModel>()
             val audioManager = koinInject<AudioManager>()
             val hapticsManager = koinInject<HapticsManager>()
@@ -72,10 +96,10 @@ fun App() {
             val isOffline = connectivity.online.collectAsState().value == false
             val pendingUploads by uploads.pending.collectAsState()
             var editingProfile by remember { mutableStateOf(false) }
-            var profileShare by remember { mutableStateOf<com.snakechase.app.share.ShareCardData?>(null) }
+            var profileShare by remember { mutableStateOf<ShareCardData?>(null) }
 
-            androidx.compose.runtime.CompositionLocalProvider(
-                com.snakechase.app.ui.theme.LocalButtonSound provides { audioManager.playSfx(com.snakechase.app.domain.model.SoundId.BUTTON_CLICK) },
+            CompositionLocalProvider(
+                LocalButtonSound provides { audioManager.playSfx(SoundId.BUTTON_CLICK) },
             ) {
                 Box(modifier = Modifier.fillMaxSize()) {
                     when (state.phase) {
@@ -89,7 +113,7 @@ fun App() {
                             GameScreen(state = state, viewModel = viewModel)
                         }
                         GamePhase.LEVEL_VICTORY -> InLevelTheme(state.levelId) {
-                            com.snakechase.app.ui.screens.LevelVictoryScreen(state = state, viewModel = viewModel)
+                            LevelVictoryScreen(state = state, viewModel = viewModel)
                         }
                         GamePhase.GAME_OVER,
                         GamePhase.LEVEL_COMPLETE,
@@ -97,7 +121,7 @@ fun App() {
                             val replay by viewModel.deathReplay.collectAsState()
                             val r = replay
                             if (r != null && state.phase == GamePhase.GAME_OVER) {
-                                com.snakechase.app.ui.screens.DeathReplayView(r) { viewModel.handleIntent(GameIntent.DeathReplayDone) }
+                                DeathReplayView(r) { viewModel.handleIntent(GameIntent.DeathReplayDone) }
                             } else {
                                 GameOverScreen(state = state, viewModel = viewModel)
                             }
@@ -119,7 +143,7 @@ fun App() {
                             )
                         }
                         GamePhase.SNAKE_HUNT -> {
-                            com.snakechase.app.ui.screens.SnakeHuntScreen(
+                            SnakeHuntScreen(
                                 playerName = state.profile.name,
                                 steeringMode = state.settings.steeringMode,
                                 progress = koinInject(),
@@ -147,6 +171,8 @@ fun App() {
                     }
 
                     // ─── Profile (first launch is mandatory: rivals and the leaderboard see this name) ───
+                    val share = profileShare
+                    val dailyClaim = state.dailyClaim
                     when {
                         !state.profile.isSetUp -> ProfileEditor(
                             profile = state.profile,
@@ -162,15 +188,15 @@ fun App() {
                             },
                             onClose = { editingProfile = false },
                         )
-                        profileShare != null -> com.snakechase.app.ui.share.SharePage(profileShare!!) { profileShare = null }
+                        share != null -> SharePage(share) { profileShare = null }
                         state.showProfileOverlay && !inGame -> {
-                            val hunts = org.koin.compose.koinInject<com.snakechase.app.hunt.HuntProgress>()
-                            val card = com.snakechase.app.profile.PlayerCard(
+                            val hunts = koinInject<HuntProgress>()
+                            val card = PlayerCard(
                                 profile = state.profile,
                                 levelStars = state.levelStarRatings,
                                 huntStars = (1..5).associateWith { hunts.stars(it) },
                             )
-                            com.snakechase.app.ui.components.ProfilePage(
+                            ProfilePage(
                                 card = card,
                                 skin = state.activeSnakeSkin,
                                 orb = state.activeOrbSkin,
@@ -178,16 +204,16 @@ fun App() {
                                 pendingUploads = pendingUploads,
                                 onEdit = { editingProfile = true },
                                 onShare = {
-                                    profileShare = com.snakechase.app.share.ShareCards.profile(
+                                    profileShare = ShareCards.profile(
                                         card,
-                                        com.snakechase.app.share.ShareIdentity(state.profile.name, state.profile.avatar, state.activeSnakeSkin, state.activeOrbSkin),
+                                        ShareIdentity(state.profile.name, state.profile.avatar, state.activeSnakeSkin, state.activeOrbSkin),
                                     )
                                 },
                                 onClose = { viewModel.handleIntent(GameIntent.CloseProfile) },
                             )
                         }
-                        state.dailyClaim != null && state.phase == GamePhase.MENU -> DailyRewardDialog(
-                            claim = state.dailyClaim!!,
+                        dailyClaim != null && state.phase == GamePhase.MENU -> DailyRewardDialog(
+                            claim = dailyClaim,
                             onClose = { viewModel.handleIntent(GameIntent.DismissDailyReward) },
                         )
                     }
@@ -207,18 +233,18 @@ fun App() {
                     LaunchedEffect(Unit) {
                         // Stay up until the five level paintings are ready, so the menu opens complete;
                         // on a slow connection, open anyway after a while (late paintings fade in).
-                        kotlinx.coroutines.delay(LAUNCH_SCREEN_MS)
-                        kotlinx.coroutines.withTimeoutOrNull(LAUNCH_ART_WAIT_MS) {
-                            com.snakechase.app.ui.components.LevelArt.loaded.first { it.size == com.snakechase.app.ui.components.LevelArt.COUNT }
+                        delay(LAUNCH_SCREEN_MS)
+                        withTimeoutOrNull(LAUNCH_ART_WAIT_MS) {
+                            LevelArt.loaded.first { it.size == LevelArt.COUNT }
                         }
                         showLaunch = false
                     }
-                    androidx.compose.animation.AnimatedVisibility(
+                    AnimatedVisibility(
                         visible = showLaunch,
-                        enter = androidx.compose.animation.EnterTransition.None,
-                        exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(450)),
+                        enter = EnterTransition.None,
+                        exit = fadeOut(tween(450)),
                     ) {
-                        com.snakechase.app.ui.components.LaunchScreen()
+                        LaunchScreen()
                     }
                 }
             }
@@ -229,10 +255,10 @@ fun App() {
 /** Inside a level, every panel and title plate takes that level's own colours. */
 @Composable
 private fun InLevelTheme(levelId: Int, content: @Composable () -> Unit) {
-    val look = com.snakechase.app.ui.components.levelLook(levelId)
-    androidx.compose.runtime.CompositionLocalProvider(
-        com.snakechase.app.ui.theme.LocalPanelFill provides look.panel,
-        com.snakechase.app.ui.theme.LocalPanelAccent provides look.accent,
+    val look = levelLook(levelId)
+    CompositionLocalProvider(
+        LocalPanelFill provides look.panel,
+        LocalPanelAccent provides look.accent,
         content = content,
     )
 }

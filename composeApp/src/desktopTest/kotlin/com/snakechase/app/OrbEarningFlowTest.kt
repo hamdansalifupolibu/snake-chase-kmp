@@ -2,6 +2,7 @@ package com.snakechase.app
 
 import com.russhwolf.settings.MapSettings
 import com.snakechase.app.domain.model.GamePhase
+import com.snakechase.app.domain.model.Vec2
 import com.snakechase.app.domain.repository.SettingsRepositoryImpl
 import com.snakechase.app.hunt.HuntProgress
 import com.snakechase.app.network.ConnectivityMonitor
@@ -11,6 +12,7 @@ import com.snakechase.app.platform.AudioManager
 import com.snakechase.app.platform.HapticsManager
 import com.snakechase.app.presentation.GameIntent
 import com.snakechase.app.presentation.GameViewModel
+import com.snakechase.app.profile.Lives
 import com.snakechase.app.profile.ProfileRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -44,7 +46,7 @@ class OrbEarningFlowTest {
             profiles = profiles,
             uploads = UploadQueue(settings, repo, monitor) { profiles.profile.value },
             huntProgress = HuntProgress(settings),
-            lives = com.snakechase.app.profile.Lives(settings, autoRefill = true, now = { 0L }),
+            lives = Lives(settings, autoRefill = true, now = { 0L }),
         )
     }
 
@@ -70,7 +72,7 @@ class OrbEarningFlowTest {
     @Test
     fun restart_leavesTheOrbAtItsSpawn_untilThePlayerMoves() {
         startLevel(1)
-        vm.handleIntent(GameIntent.PlayerAimAt(com.snakechase.app.domain.model.Vec2(60f, 60f)))
+        vm.handleIntent(GameIntent.PlayerAimAt(Vec2(60f, 60f)))
         idle(300)
         vm.handleIntent(GameIntent.RestartLevel)
         vm.handleIntent(GameIntent.CountdownFinished)

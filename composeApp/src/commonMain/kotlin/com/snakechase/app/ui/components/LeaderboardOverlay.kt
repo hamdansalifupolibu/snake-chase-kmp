@@ -25,8 +25,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.snakechase.app.domain.model.Difficulty
 import com.snakechase.app.domain.model.GameState
 import com.snakechase.app.levels.LevelRegistry
+import com.snakechase.app.online.LeaderboardRules
 import com.snakechase.app.online.OnlineDuelRepository
 import com.snakechase.app.ui.theme.ArcadeButton
 import com.snakechase.app.ui.theme.ArcadeChoiceRow
@@ -38,6 +40,7 @@ import com.snakechase.app.ui.theme.Cream
 import com.snakechase.app.ui.theme.Ink
 import com.snakechase.app.ui.theme.Lime
 import com.snakechase.app.ui.theme.Moss
+import com.snakechase.app.ui.theme.RatingStar
 import com.snakechase.app.ui.theme.Sky
 import com.snakechase.app.ui.theme.displayStyle
 import com.snakechase.app.util.toFixed
@@ -55,7 +58,7 @@ private data class GlobalRankingItem(
     val levelId: Int,
     val score: Int,
     val timeSec: Float,
-    val difficulty: com.snakechase.app.domain.model.Difficulty? = null,
+    val difficulty: Difficulty? = null,
 )
 
 private val Silver = Color(0xFFDDE3E8)
@@ -77,7 +80,7 @@ fun LeaderboardOverlay(
     LaunchedEffect(Unit) {
         if (globalRows != null) return@LaunchedEffect
         runCatching {
-            com.snakechase.app.online.LeaderboardRules.clean(onlineRepository.topScores(limit = 200, maxScore = LevelRegistry.ALL_LEVELS.maxOf { it.scoringConfig.levelScoreMax }.toLong()), { LevelRegistry.getById(it).scoringConfig.levelScoreMax })
+            LeaderboardRules.clean(onlineRepository.topScores(limit = 200, maxScore = LevelRegistry.ALL_LEVELS.maxOf { it.scoringConfig.levelScoreMax }.toLong()), { LevelRegistry.getById(it).scoringConfig.levelScoreMax })
         }
             .onSuccess { rows ->
                 globalError = null
@@ -89,7 +92,7 @@ fun LeaderboardOverlay(
                         levelId = r.levelId,
                         score = r.score.toInt(),
                         timeSec = ((r.survivalMs / 100) / 10f),
-                        difficulty = r.difficulty?.let { d -> com.snakechase.app.domain.model.Difficulty.entries.firstOrNull { it.name == d } },
+                        difficulty = r.difficulty?.let { d -> Difficulty.entries.firstOrNull { it.name == d } },
                     )
                 }
             }
@@ -114,8 +117,8 @@ fun LeaderboardOverlay(
                     Column(Modifier.weight(1f)) {
                         Text(level.name, style = displayStyle(16.sp, Cream))
                         val stars = state.levelStarRatings[level.id] ?: 0
-                        androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
-                            repeat(3) { com.snakechase.app.ui.theme.RatingStar(filled = it < stars, size = 14.dp) }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            repeat(3) { RatingStar(filled = it < stars, size = 14.dp) }
                             Text("  ${level.subStages.size} stages", color = Moss, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                     }

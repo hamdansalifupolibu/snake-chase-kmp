@@ -1,8 +1,10 @@
 package com.snakechase.app.engine
 
+import com.snakechase.app.domain.model.AmbientType
 import com.snakechase.app.domain.model.Particle
 import com.snakechase.app.domain.model.ParticleType
 import com.snakechase.app.domain.model.Vec2
+import kotlin.math.PI
 import kotlin.random.Random
 
 object ParticleSystem {
@@ -36,7 +38,7 @@ object ParticleSystem {
     )
 
     fun spawnFlameTrail(pos: Vec2): Particle {
-        val angle = Random.nextFloat() * (2f * kotlin.math.PI.toFloat())
+        val angle = Random.nextFloat() * (2f * PI.toFloat())
         val speed = Random.nextFloat() * 40f + 10f
         val colors = listOf(0xFFFF3D00, 0xFFFF9100, 0xFFFFEA00, 0xFFFF1744)
         return Particle(
@@ -55,48 +57,48 @@ object ParticleSystem {
 
     fun spawnAmbientParticle(arenaSize: Vec2, levelId: Int): Particle {
         val ambientType = when (levelId) {
-            2 -> com.snakechase.app.domain.model.AmbientType.FOREST_LEAF
-            3 -> com.snakechase.app.domain.model.AmbientType.SEA_BUBBLE
-            4 -> com.snakechase.app.domain.model.AmbientType.SNOWFLAKE
-            5 -> com.snakechase.app.domain.model.AmbientType.EMBER_SPARK
-            else -> com.snakechase.app.domain.model.AmbientType.NEON_MOTE
+            2 -> AmbientType.FOREST_LEAF
+            3 -> AmbientType.SEA_BUBBLE
+            4 -> AmbientType.SNOWFLAKE
+            5 -> AmbientType.EMBER_SPARK
+            else -> AmbientType.NEON_MOTE
         }
 
         val startPos = when (ambientType) {
-            com.snakechase.app.domain.model.AmbientType.SEA_BUBBLE,
-            com.snakechase.app.domain.model.AmbientType.EMBER_SPARK,
+            AmbientType.SEA_BUBBLE,
+            AmbientType.EMBER_SPARK,
             ->
                 Vec2(Random.nextFloat() * arenaSize.x, arenaSize.y + 10f) // Spawns from bottom rising up
-            com.snakechase.app.domain.model.AmbientType.FOREST_LEAF,
-            com.snakechase.app.domain.model.AmbientType.SNOWFLAKE,
+            AmbientType.FOREST_LEAF,
+            AmbientType.SNOWFLAKE,
             ->
                 Vec2(Random.nextFloat() * arenaSize.x, -10f) // Spawns from top falling down
-            com.snakechase.app.domain.model.AmbientType.NEON_MOTE ->
+            AmbientType.NEON_MOTE ->
                 Vec2(Random.nextFloat() * arenaSize.x, Random.nextFloat() * arenaSize.y)
         }
 
         val vel = when (ambientType) {
-            com.snakechase.app.domain.model.AmbientType.SEA_BUBBLE -> Vec2((Random.nextFloat() - 0.5f) * 15f, -Random.nextFloat() * 35f - 20f)
-            com.snakechase.app.domain.model.AmbientType.EMBER_SPARK -> Vec2((Random.nextFloat() - 0.5f) * 30f, -Random.nextFloat() * 50f - 25f)
-            com.snakechase.app.domain.model.AmbientType.FOREST_LEAF -> Vec2((Random.nextFloat() - 0.3f) * 25f, Random.nextFloat() * 30f + 15f)
-            com.snakechase.app.domain.model.AmbientType.SNOWFLAKE -> Vec2((Random.nextFloat() - 0.5f) * 20f, Random.nextFloat() * 25f + 12f)
-            com.snakechase.app.domain.model.AmbientType.NEON_MOTE -> Vec2((Random.nextFloat() - 0.5f) * 18f, (Random.nextFloat() - 0.5f) * 18f)
+            AmbientType.SEA_BUBBLE -> Vec2((Random.nextFloat() - 0.5f) * 15f, -Random.nextFloat() * 35f - 20f)
+            AmbientType.EMBER_SPARK -> Vec2((Random.nextFloat() - 0.5f) * 30f, -Random.nextFloat() * 50f - 25f)
+            AmbientType.FOREST_LEAF -> Vec2((Random.nextFloat() - 0.3f) * 25f, Random.nextFloat() * 30f + 15f)
+            AmbientType.SNOWFLAKE -> Vec2((Random.nextFloat() - 0.5f) * 20f, Random.nextFloat() * 25f + 12f)
+            AmbientType.NEON_MOTE -> Vec2((Random.nextFloat() - 0.5f) * 18f, (Random.nextFloat() - 0.5f) * 18f)
         }
 
         val color = when (ambientType) {
-            com.snakechase.app.domain.model.AmbientType.NEON_MOTE -> if (Random.nextBoolean()) 0xFF00E5FF else 0xFFD500F9
-            com.snakechase.app.domain.model.AmbientType.FOREST_LEAF -> if (Random.nextBoolean()) 0xFF76FF03 else 0xFFFFD600
-            com.snakechase.app.domain.model.AmbientType.SEA_BUBBLE -> 0xFF80D8FF
-            com.snakechase.app.domain.model.AmbientType.SNOWFLAKE -> 0xFFE0F7FA
-            com.snakechase.app.domain.model.AmbientType.EMBER_SPARK -> if (Random.nextBoolean()) 0xFFFF6D00 else 0xFFFFD600
+            AmbientType.NEON_MOTE -> if (Random.nextBoolean()) 0xFF00E5FF else 0xFFD500F9
+            AmbientType.FOREST_LEAF -> if (Random.nextBoolean()) 0xFF76FF03 else 0xFFFFD600
+            AmbientType.SEA_BUBBLE -> 0xFF80D8FF
+            AmbientType.SNOWFLAKE -> 0xFFE0F7FA
+            AmbientType.EMBER_SPARK -> if (Random.nextBoolean()) 0xFFFF6D00 else 0xFFFFD600
         }
 
         val radius = when (ambientType) {
-            com.snakechase.app.domain.model.AmbientType.SEA_BUBBLE -> Random.nextFloat() * 3.5f + 2f
-            com.snakechase.app.domain.model.AmbientType.FOREST_LEAF -> Random.nextFloat() * 3f + 2f
-            com.snakechase.app.domain.model.AmbientType.SNOWFLAKE -> Random.nextFloat() * 2.5f + 1.5f
-            com.snakechase.app.domain.model.AmbientType.EMBER_SPARK -> Random.nextFloat() * 2f + 1f
-            com.snakechase.app.domain.model.AmbientType.NEON_MOTE -> Random.nextFloat() * 2f + 1f
+            AmbientType.SEA_BUBBLE -> Random.nextFloat() * 3.5f + 2f
+            AmbientType.FOREST_LEAF -> Random.nextFloat() * 3f + 2f
+            AmbientType.SNOWFLAKE -> Random.nextFloat() * 2.5f + 1.5f
+            AmbientType.EMBER_SPARK -> Random.nextFloat() * 2f + 1f
+            AmbientType.NEON_MOTE -> Random.nextFloat() * 2f + 1f
         }
 
         return Particle(
@@ -118,7 +120,7 @@ object ParticleSystem {
         val count = 24
         val particles = mutableListOf<Particle>()
         for (i in 0 until count) {
-            val angle = (i.toFloat() / count) * (2f * kotlin.math.PI.toFloat())
+            val angle = (i.toFloat() / count) * (2f * PI.toFloat())
             val speed = Random.nextFloat() * 180f + 60f
             val vel = Vec2.fromAngle(angle, speed)
             particles.add(
@@ -142,7 +144,7 @@ object ParticleSystem {
     fun spawnStageSparks(center: Vec2, colorArgb: Long): List<Particle> {
         val particles = mutableListOf<Particle>()
         for (i in 0..16) {
-            val angle = Random.nextFloat() * (2f * kotlin.math.PI.toFloat())
+            val angle = Random.nextFloat() * (2f * PI.toFloat())
             val speed = Random.nextFloat() * 220f + 80f
             particles.add(
                 Particle(
@@ -165,7 +167,7 @@ object ParticleSystem {
     fun spawnTeleportWarp(pos: Vec2, colorArgb: Long = 0xFF00E5FF): List<Particle> {
         val particles = mutableListOf<Particle>()
         for (i in 0..12) {
-            val angle = (i.toFloat() / 12f) * (2f * kotlin.math.PI.toFloat())
+            val angle = (i.toFloat() / 12f) * (2f * PI.toFloat())
             val speed = Random.nextFloat() * 120f + 40f
             particles.add(
                 Particle(

@@ -186,7 +186,7 @@ val Level3AbyssalChase: LevelConfig = LevelConfig(
                 center = Vec2(400f, 300f),
                 length = 160f,
                 rpm = 11f,
-                theme = com.snakechase.app.domain.model.ObstacleTheme.CYAN,
+                theme = ObstacleTheme.CYAN,
                 unlockSubStage = 5,
             ),
         ),

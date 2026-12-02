@@ -1,5 +1,6 @@
 package com.snakechase.app.engine
 
+import com.snakechase.app.domain.model.AiDifficulty
 import com.snakechase.app.domain.model.PlayerOrb
 import com.snakechase.app.domain.model.SnakeEntity
 import com.snakechase.app.domain.model.Vec2
@@ -43,7 +44,7 @@ object SmartPreyAI {
         snake: SnakeEntity,
         arena: Vec2,
         dt: Float,
-        difficulty: com.snakechase.app.domain.model.AiDifficulty = com.snakechase.app.domain.model.AiDifficulty.MODERATE,
+        difficulty: AiDifficulty = AiDifficulty.MODERATE,
         speedScale: Float = 1f,
     ): Vec2 {
         val preyPos = prey.position
@@ -169,9 +170,9 @@ object SmartPreyAI {
 
         val targetVel = Vec2(cos(bestAngle) * currentSpeed, sin(bestAngle) * currentSpeed)
         val smoothOld = when (difficulty) {
-            com.snakechase.app.domain.model.AiDifficulty.EASY -> 0.85f
-            com.snakechase.app.domain.model.AiDifficulty.MODERATE -> 0.72f
-            com.snakechase.app.domain.model.AiDifficulty.HARD -> 0.50f
+            AiDifficulty.EASY -> 0.85f
+            AiDifficulty.MODERATE -> 0.72f
+            AiDifficulty.HARD -> 0.50f
         }
         val smoothedVel = (prey.velocity * smoothOld) + (targetVel * (1f - smoothOld))
 

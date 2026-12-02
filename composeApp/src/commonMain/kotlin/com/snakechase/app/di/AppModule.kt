@@ -1,5 +1,6 @@
 package com.snakechase.app.di
 
+import com.snakechase.app.config.Edition
 import com.snakechase.app.domain.repository.SettingsRepository
 import com.snakechase.app.domain.repository.SettingsRepositoryImpl
 import com.snakechase.app.hunt.HuntProgress
@@ -13,9 +14,11 @@ import com.snakechase.app.network.firebase.RealtimeDbClient
 import com.snakechase.app.online.OnlineDuelRepository
 import com.snakechase.app.online.UploadQueue
 import com.snakechase.app.presentation.GameViewModel
+import com.snakechase.app.profile.Lives
 import com.snakechase.app.profile.ProfileRepository
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpTimeout
+import kotlinx.datetime.Clock
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
@@ -44,8 +47,8 @@ val appModule = module {
     }
     single { ProfileRepository(get()) }
     // Revive hearts: when they run out, wait for the timed refill or buy more with coins.
-    single { com.snakechase.app.profile.Lives(get(), autoRefill = false, now = { kotlinx.datetime.Clock.System.now().toEpochMilliseconds() }) }
-    single { HuntProgress(get(), openAll = com.snakechase.app.config.Edition.JUDGE_EDITION) }
+    single { Lives(get(), autoRefill = false, now = { Clock.System.now().toEpochMilliseconds() }) }
+    single { HuntProgress(get(), openAll = Edition.JUDGE_EDITION) }
     single { ConnectivityMonitor(probe = ConnectivityMonitor.firebaseProbe(get())) }
     single {
         val profiles = get<ProfileRepository>()

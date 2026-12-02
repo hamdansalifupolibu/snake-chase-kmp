@@ -1,19 +1,27 @@
 package com.snakechase.app.engine
 
+import com.snakechase.app.domain.model.ActivePowerUp
+import com.snakechase.app.domain.model.Difficulty
 import com.snakechase.app.domain.model.GamePhase
 import com.snakechase.app.domain.model.GameState
 import com.snakechase.app.domain.model.HapticStyle
 import com.snakechase.app.domain.model.Obstacle
 import com.snakechase.app.domain.model.PlayerOrb
+import com.snakechase.app.domain.model.PowerUpType
+import com.snakechase.app.domain.model.Rect
 import com.snakechase.app.domain.model.ScoreState
+import com.snakechase.app.domain.model.ShieldState
+import com.snakechase.app.domain.model.SkinPerks
 import com.snakechase.app.domain.model.SnakeEntity
 import com.snakechase.app.domain.model.SnakeMode
 import com.snakechase.app.domain.model.SnakeRole
+import com.snakechase.app.domain.model.SnakeSegment
 import com.snakechase.app.domain.model.SoundId
 import com.snakechase.app.domain.model.StageToast
 import com.snakechase.app.domain.model.Vec2
 import com.snakechase.app.levels.LevelRegistry
 import com.snakechase.app.levels.ScoreBudget
+import com.snakechase.app.levels.SnakePersonalityConfig
 import kotlin.math.max
 import kotlin.math.min
 
@@ -52,7 +60,7 @@ object GameEngine {
     const val EASY_RESCUE_SHIELD_MS = 2_500L
     const val EASY_RESCUE_STUN_MS = 1_500L
 
-    private fun easyOr(p: com.snakechase.app.levels.SnakePersonalityConfig, state: GameState) = if (state.runDifficulty == com.snakechase.app.domain.model.Difficulty.EASY) com.snakechase.app.domain.model.Difficulty.easySnake(p) else p
+    private fun easyOr(p: SnakePersonalityConfig, state: GameState) = if (state.runDifficulty == Difficulty.EASY) Difficulty.easySnake(p) else p
 
     fun startLevel(levelId: Int, currentState: GameState): GameState {
         val levelConfig = LevelRegistry.getById(levelId)
@@ -95,7 +103,7 @@ object GameEngine {
             hud = hud,
             subStageDeaths = 0,
             shieldOrb = null,
-            shieldState = com.snakechase.app.domain.model.ShieldState(),
+            shieldState = ShieldState(),
             shieldEverUsed = false,
             activePowerUpOrb = null,
             activePowerUps = emptyList(),
@@ -217,10 +225,10 @@ object GameEngine {
         val playerVelocity: Vec2
 
         // Check Speed Burst power-up
-        val hasSpeedBurst = state.activePowerUps.any { it.type == com.snakechase.app.domain.model.PowerUpType.SPEED_BURST }
+        val hasSpeedBurst = state.activePowerUps.any { it.type == PowerUpType.SPEED_BURST }
         val speedMul = if (hasSpeedBurst) 1.40f else 1.0f
         // The worn orb skin's small edge (see SkinPerks).
-        val orbPerk = com.snakechase.app.domain.model.SkinPerks.of(state.activeOrbSkin)
+        val orbPerk = SkinPerks.of(state.activeOrbSkin)
         // Just out of a teleporter: the cursor is usually still back at the other portal, so the
         // orb's top speed starts low and eases up (a gentle drift, not a dash across the arena).
         val settle = settleSpeedFactor(state.player.teleportSettleMs)
@@ -272,7 +280,7 @@ object GameEngine {
         // (checked below). A dash or the judges' invincibility used to let the orb ghost through
         // them; now it only saves you from dying, and the orb bumps and slides along them like the
         // snakes do. The one exception is the invincible shield orb: holding it, you pass through.
-        val hasShieldNow = state.activePowerUps.any { it.type == com.snakechase.app.domain.model.PowerUpType.SHIELD }
+        val hasShieldNow = state.activePowerUps.any { it.type == PowerUpType.SHIELD }
         val safeButSolid = state.godModeEnabled || isDashing || state.hud.survivalTimeMs < state.devInvincibleUntilMs
         if (safeButSolid && !hasShieldNow) {
             newPlayerPos = Solid.resolve(state.player.position, newPlayerPos, state.player.radius, Solid.from(state.obstacles)).first
@@ -309,7 +317,7 @@ object GameEngine {
         val snakeWithScaledBody = if (activePrimarySnake.segments.size < targetSegmentCount) {
             val lastSeg = activePrimarySnake.segments.lastOrNull()
             val extraSegs = (activePrimarySnake.segments.size until targetSegmentCount).map { i ->
-                com.snakechase.app.domain.model.SnakeSegment(
+                SnakeSegment(
                     position = lastSeg?.position ?: activePrimarySnake.headPosition,
                     angle = lastSeg?.angle ?: 0f,
                 )
@@ -359,7 +367,7 @@ object GameEngine {
             }
 
             // Triad Bloom: Spawn 3rd snake (Violet / Purple) if configured
-            if (level.snakeConfig.splitCount >= 2 && state.runDifficulty != com.snakechase.app.domain.model.Difficulty.EASY) {
+            if (level.snakeConfig.splitCount >= 2 && state.runDifficulty != Difficulty.EASY) {
                 if (updatedExtraSnakes.isEmpty()) {
                     val spawnPos3 = Vec2(state.arenaSize.x / 2f, state.arenaSize.y - 80f)
                     val extraSnake = SnakeAI.createInitialSnake(SnakeRole.SPLIT, spawnPos3, level.snakeConfig)
@@ -586,12 +594,12 @@ object GameEngine {
         val newStage = currentSubStageIndex != state.hud.currentSubStage
         var easyShields = if (newStage) 0 else state.easyShieldsThisStage
         var easyShieldNext = if (newStage) 0L else state.easyShieldNextMs
-        if (state.runDifficulty == com.snakechase.app.domain.model.Difficulty.EASY) {
+        if (state.runDifficulty == Difficulty.EASY) {
             val cap = if (currentSubStageIndex >= level.subStages.lastIndex) EASY_SHIELDS_LAST_STAGE else EASY_SHIELDS_PER_STAGE
-            val shieldOn = state.activePowerUps.any { it.type == com.snakechase.app.domain.model.PowerUpType.SHIELD }
+            val shieldOn = state.activePowerUps.any { it.type == PowerUpType.SHIELD }
             val now = state.hud.survivalTimeMs
             if (activeFieldOrb == null && !shieldOn && easyShields < cap && now >= easyShieldNext) {
-                activeFieldOrb = PowerUpSystem.spawnOrb(state).copy(type = com.snakechase.app.domain.model.PowerUpType.SHIELD)
+                activeFieldOrb = PowerUpSystem.spawnOrb(state).copy(type = PowerUpType.SHIELD)
                 easyShields++
                 easyShieldNext = now + EASY_SHIELD_GAP_MS
             }
@@ -620,10 +628,10 @@ object GameEngine {
         // Active Shield Check (either from ActivePowerUp or legacy shieldState)
         // The shield lasts exactly as long as its power-up. (It used to also count "shielded last
         // frame" and reset itself to a fresh 5 s every frame, so once picked up it never ended.)
-        val shieldPowerUp = tickedActivePowerUps.firstOrNull { it.type == com.snakechase.app.domain.model.PowerUpType.SHIELD }
+        val shieldPowerUp = tickedActivePowerUps.firstOrNull { it.type == PowerUpType.SHIELD }
         val hasActiveShield = shieldPowerUp != null
-        val hasGhostWalk = tickedActivePowerUps.any { it.type == com.snakechase.app.domain.model.PowerUpType.GHOST_WALK }
-        val hasScoreMagnet = tickedActivePowerUps.any { it.type == com.snakechase.app.domain.model.PowerUpType.SCORE_MAGNET }
+        val hasGhostWalk = tickedActivePowerUps.any { it.type == PowerUpType.GHOST_WALK }
+        val hasScoreMagnet = tickedActivePowerUps.any { it.type == PowerUpType.SCORE_MAGNET }
 
         // 10. Update Score Engine (with Greed Multiplier & Score Magnet)
         val effectiveGreedMul = if (hasScoreMagnet) newComboMultiplier * 1.5f else newComboMultiplier
@@ -700,7 +708,7 @@ object GameEngine {
                             }
                         }
                         is Obstacle.MovingBlock -> {
-                            val blockRect = com.snakechase.app.domain.model.Rect(
+                            val blockRect = Rect(
                                 obs.position.x - obs.size.x / 2f,
                                 obs.position.y - obs.size.y / 2f,
                                 obs.size.x,
@@ -795,7 +803,7 @@ object GameEngine {
                             }
                         }
                         is Obstacle.EscapeDoor -> {
-                            val doorRect = com.snakechase.app.domain.model.Rect(
+                            val doorRect = Rect(
                                 obs.position.x - obs.width / 2f,
                                 obs.position.y - obs.height / 2f,
                                 obs.width,
@@ -853,7 +861,7 @@ object GameEngine {
         // 11b. Easy: one rescue per stage (Mario Odyssey style). The first catch in a stage throws
         // you clear with a short shield and stuns the snakes, instead of ending the run.
         var rescued = false
-        if (playerDied && state.runDifficulty == com.snakechase.app.domain.model.Difficulty.EASY && state.easyRescueStage != currentSubStageIndex) {
+        if (playerDied && state.runDifficulty == Difficulty.EASY && state.easyRescueStage != currentSubStageIndex) {
             playerDied = false
             rescued = true
             concussedPrimary = concussedPrimary.copy(stunRemainingMs = EASY_RESCUE_STUN_MS, mode = SnakeMode.STUNNED)
@@ -866,8 +874,8 @@ object GameEngine {
             screenShakeMs = 260L
             screenShakeInt = 7f
         }
-        val rescueShield = com.snakechase.app.domain.model.ActivePowerUp(com.snakechase.app.domain.model.PowerUpType.SHIELD, EASY_RESCUE_SHIELD_MS, EASY_RESCUE_SHIELD_MS)
-        val finalPowerUps = if (rescued) tickedActivePowerUps.filter { it.type != com.snakechase.app.domain.model.PowerUpType.SHIELD } + rescueShield else tickedActivePowerUps
+        val rescueShield = ActivePowerUp(PowerUpType.SHIELD, EASY_RESCUE_SHIELD_MS, EASY_RESCUE_SHIELD_MS)
+        val finalPowerUps = if (rescued) tickedActivePowerUps.filter { it.type != PowerUpType.SHIELD } + rescueShield else tickedActivePowerUps
         val finalShield = if (rescued) rescueShield else shieldPowerUp
 
         // 12. Handle Death
@@ -928,9 +936,9 @@ object GameEngine {
             easyShieldNextMs = easyShieldNext,
             easyRescueStage = if (rescued) currentSubStageIndex else state.easyRescueStage,
             shieldOrb = null,
-            shieldState = finalShield?.let { com.snakechase.app.domain.model.ShieldState(isActive = true, remainingMs = it.remainingMs, maxMs = it.maxMs) }
-                ?: com.snakechase.app.domain.model.ShieldState(),
-            shieldEverUsed = state.shieldEverUsed || (newlyCollectedType == com.snakechase.app.domain.model.PowerUpType.SHIELD),
+            shieldState = finalShield?.let { ShieldState(isActive = true, remainingMs = it.remainingMs, maxMs = it.maxMs) }
+                ?: ShieldState(),
+            shieldEverUsed = state.shieldEverUsed || (newlyCollectedType == PowerUpType.SHIELD),
             activePowerUpOrb = tickedOrb,
             activePowerUps = finalPowerUps,
             score = newScore,
@@ -994,7 +1002,7 @@ object GameEngine {
             obs.barThickness,
         )
         is Obstacle.MovingBlock -> {
-            val blockRect = com.snakechase.app.domain.model.Rect(
+            val blockRect = Rect(
                 obs.position.x - obs.size.x / 2f,
                 obs.position.y - obs.size.y / 2f,
                 obs.size.x,

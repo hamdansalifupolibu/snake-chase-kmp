@@ -6,6 +6,7 @@ import com.snakechase.app.domain.model.JoystickSide
 import com.snakechase.app.domain.model.ParticleQuality
 import com.snakechase.app.domain.model.SteeringMode
 import com.snakechase.app.domain.model.UserSettings
+import com.snakechase.app.levels.LevelRegistry
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -101,7 +102,7 @@ class SettingsRepositoryImpl(
         val scores = mutableMapOf<Int, Int>()
         for (i in 1..5) {
             // Bests saved under the old scoring can sit above today's maximum ("120 / 100"); cap them.
-            val max = com.snakechase.app.levels.LevelRegistry.getById(i).scoringConfig.levelScoreMax
+            val max = LevelRegistry.getById(i).scoringConfig.levelScoreMax
             val score = storage.getInt("${KEY_BEST_SCORE}_$i", 0).coerceAtMost(max)
             if (score > 0) scores[i] = score
         }

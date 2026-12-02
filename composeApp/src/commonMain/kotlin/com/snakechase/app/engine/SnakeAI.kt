@@ -13,17 +13,19 @@ import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.sign
+import kotlin.math.sin
 
 object SnakeAI {
 
     private fun rotateTo(current: Float, target: Float, maxStep: Float): Float {
         var diff = target - current
-        while (diff > kotlin.math.PI) diff -= (2 * kotlin.math.PI).toFloat()
-        while (diff < -kotlin.math.PI) diff += (2 * kotlin.math.PI).toFloat()
-        return if (kotlin.math.abs(diff) <= maxStep) {
+        while (diff > PI) diff -= (2 * PI).toFloat()
+        while (diff < -PI) diff += (2 * PI).toFloat()
+        return if (abs(diff) <= maxStep) {
             target
         } else {
-            current + kotlin.math.sign(diff) * maxStep
+            current + sign(diff) * maxStep
         }
     }
 
@@ -334,7 +336,7 @@ object SnakeAI {
         val to = target - head
         val d = to.length()
         if (d < 1f) return 1f
-        val sinTheta = abs(kotlin.math.sin(wrap(atan2(to.y, to.x) - angle)))
+        val sinTheta = abs(sin(wrap(atan2(to.y, to.x) - angle)))
         if (sinTheta < 0.05f) return 1f
         val needed = d / (2f * sinTheta)
         val canDo = speed / turnRate

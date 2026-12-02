@@ -8,6 +8,7 @@ import com.snakechase.app.domain.model.PowerUpType
 import com.snakechase.app.domain.model.Rect
 import com.snakechase.app.domain.model.Vec2
 import com.snakechase.app.engine.GameEngine
+import kotlin.math.PI
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -18,7 +19,7 @@ import kotlin.test.assertTrue
  */
 class OrbSolidsTest {
     private val wall = Obstacle.Wall(id = "w", rect = Rect(400f, 200f, 30f, 200f))
-    private val bar = Obstacle.RotatingBar(id = "b", center = Vec2(420f, 300f), length = 260f, currentAngleRad = (kotlin.math.PI / 2).toFloat(), angularVelocityRad = 0f)
+    private val bar = Obstacle.RotatingBar(id = "b", center = Vec2(420f, 300f), length = 260f, currentAngleRad = (PI / 2).toFloat(), angularVelocityRad = 0f)
 
     private fun runInto(obstacle: Obstacle, shield: Boolean, dash: Boolean): GameState {
         var s = GameEngine.startLevel(1, GameState()).copy(phase = GamePhase.PLAYING)

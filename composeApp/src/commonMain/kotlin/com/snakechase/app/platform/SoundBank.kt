@@ -3,6 +3,7 @@ package com.snakechase.app.platform
 import com.snakechase.app.domain.model.SoundId
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import snakechase.composeapp.generated.resources.Res
+import kotlin.random.Random
 
 /**
  * Every sound in the game, in one place, shared by all platforms. Files live in
@@ -86,7 +87,7 @@ object SoundBank {
     val sfxFiles: List<String> = (SoundId.entries.map(::sfxFile) + memes.map { it.file }).distinct()
 
     /** Picks a roast, never the same one twice in a row. */
-    fun nextMeme(previous: Meme?, random: kotlin.random.Random = kotlin.random.Random): Meme {
+    fun nextMeme(previous: Meme?, random: Random = Random): Meme {
         val pool = memes.filter { it != previous }.ifEmpty { memes }
         return pool[random.nextInt(pool.size)]
     }

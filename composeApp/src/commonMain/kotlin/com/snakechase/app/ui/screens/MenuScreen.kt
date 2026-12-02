@@ -53,6 +53,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -64,6 +65,8 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
+import com.snakechase.app.config.AppVersion
+import com.snakechase.app.domain.model.BestiaryCard
 import com.snakechase.app.domain.model.GameState
 import com.snakechase.app.levels.LevelConfig
 import com.snakechase.app.levels.LevelRegistry
@@ -71,13 +74,16 @@ import com.snakechase.app.presentation.GameIntent
 import com.snakechase.app.presentation.GameViewModel
 import com.snakechase.app.ui.components.AboutOverlay
 import com.snakechase.app.ui.components.AvatarBadge
+import com.snakechase.app.ui.components.BestiaryOverlay
 import com.snakechase.app.ui.components.DevTestingPanel
 import com.snakechase.app.ui.components.DifficultyPrompt
 import com.snakechase.app.ui.components.DifficultySwitch
 import com.snakechase.app.ui.components.JungleBackdrop
 import com.snakechase.app.ui.components.LeaderboardOverlay
 import com.snakechase.app.ui.components.LevelBackdrop
+import com.snakechase.app.ui.components.OrbUnlockCelebration
 import com.snakechase.app.ui.components.SettingsOverlay
+import com.snakechase.app.ui.components.SkinSelectOverlay
 import com.snakechase.app.ui.components.SnakeChaseLogo
 import com.snakechase.app.ui.components.levelLook
 import com.snakechase.app.ui.theme.ArcadeButton
@@ -226,7 +232,7 @@ fun MenuScreen(
                 if (!isCompactHeight) {
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(
-                        text = "Hamdan Salifu Polibu · Kotlin Multiplatform Contest · v${com.snakechase.app.config.AppVersion.NAME}" +
+                        text = "Hamdan Salifu Polibu · Kotlin Multiplatform Contest · v${AppVersion.NAME}" +
                             if (state.judgeEdition) "  ·  Judge edition: everything is unlocked" else "",
                         color = Moss,
                         fontSize = 11.sp,
@@ -314,13 +320,13 @@ fun MenuScreen(
 
         // Snake Bestiary & Collection Overlay
         if (state.showBestiaryOverlay) {
-            val cards = com.snakechase.app.domain.model.BestiaryCard.createCardList(
+            val cards = BestiaryCard.createCardList(
                 unlockedLevels = state.unlockedLevelIds,
                 bestTimes = state.bestTimes,
                 completedLevels = state.unlockedLevelIds,
                 bestScores = state.bestScores,
             )
-            com.snakechase.app.ui.components.BestiaryOverlay(
+            BestiaryOverlay(
                 cards = cards,
                 onClose = { viewModel.handleIntent(GameIntent.CloseBestiary) },
             )
@@ -328,7 +334,7 @@ fun MenuScreen(
 
         // Snake Skin Vault Overlay
         if (state.showSkinSelectOverlay) {
-            com.snakechase.app.ui.components.SkinSelectOverlay(
+            SkinSelectOverlay(
                 unlockedSkins = state.unlockedSkins,
                 activeSkin = state.activeSnakeSkin,
                 onEquip = { viewModel.handleIntent(GameIntent.EquipSkin(it)) },
@@ -346,7 +352,7 @@ fun MenuScreen(
 
         // An orb earned in a run you quit before the result screen is celebrated here.
         state.newOrbSkins.firstOrNull()?.let { orb ->
-            com.snakechase.app.ui.components.OrbUnlockCelebration(orb) { viewModel.handleIntent(GameIntent.OrbCelebrationSeen) }
+            OrbUnlockCelebration(orb) { viewModel.handleIntent(GameIntent.OrbCelebrationSeen) }
         }
 
         // Dev Testing Panel (Right sidebar)
@@ -508,7 +514,7 @@ fun OriginalLevelCard(
                             Modifier.fillMaxSize().drawBehind {
                                 val x = shine.value * size.width
                                 val band = size.width * 0.22f
-                                val streak = androidx.compose.ui.graphics.Path().apply {
+                                val streak = Path().apply {
                                     moveTo(x - band, size.height)
                                     lineTo(x, size.height)
                                     lineTo(x + band * 1.6f, 0f)

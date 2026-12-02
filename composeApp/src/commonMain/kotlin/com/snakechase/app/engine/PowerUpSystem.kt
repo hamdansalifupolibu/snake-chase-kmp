@@ -1,7 +1,11 @@
 package com.snakechase.app.engine
 
+import com.snakechase.app.domain.model.ActivePowerUp
+import com.snakechase.app.domain.model.Difficulty
 import com.snakechase.app.domain.model.GameState
 import com.snakechase.app.domain.model.PlayerOrb
+import com.snakechase.app.domain.model.PowerUpOrb
+import com.snakechase.app.domain.model.PowerUpType
 import com.snakechase.app.domain.model.Vec2
 import kotlin.math.PI
 import kotlin.random.Random
@@ -10,17 +14,17 @@ object PowerUpSystem {
 
     private var lastOrbDismissMs: Long = 0L
 
-    fun getPowerUpDurationMs(type: com.snakechase.app.domain.model.PowerUpType, levelId: Int): Long = when (type) {
-        com.snakechase.app.domain.model.PowerUpType.SHIELD -> when (levelId) {
+    fun getPowerUpDurationMs(type: PowerUpType, levelId: Int): Long = when (type) {
+        PowerUpType.SHIELD -> when (levelId) {
             2 -> 6_000L
             3 -> 5_000L
             4 -> 4_500L
             5 -> 3_500L
             else -> 5_000L
         }
-        com.snakechase.app.domain.model.PowerUpType.SPEED_BURST -> 4_000L
-        com.snakechase.app.domain.model.PowerUpType.SCORE_MAGNET -> 6_000L
-        com.snakechase.app.domain.model.PowerUpType.GHOST_WALK -> 3_500L
+        PowerUpType.SPEED_BURST -> 4_000L
+        PowerUpType.SCORE_MAGNET -> 6_000L
+        PowerUpType.GHOST_WALK -> 3_500L
     }
 
     /**
@@ -41,7 +45,7 @@ object PowerUpSystem {
         }
 
         // Periodic spawn (every ~20s on Hard in sub-stages 1+; sooner and from the start on Easy)
-        if (state.hud.currentSubStage >= 1 || difficulty == com.snakechase.app.domain.model.Difficulty.EASY) {
+        if (state.hud.currentSubStage >= 1 || difficulty == Difficulty.EASY) {
             val stageCycle = (currentSurvivalMs / 1000L) % difficulty.powerUpEverySec
             if (stageCycle in 1L..2L) {
                 return true
@@ -54,7 +58,7 @@ object PowerUpSystem {
     /**
      * Spawns a new PowerUp Orb at a safe, open location away from the snake head.
      */
-    fun spawnOrb(state: GameState): com.snakechase.app.domain.model.PowerUpOrb {
+    fun spawnOrb(state: GameState): PowerUpOrb {
         val arena = state.arenaSize
         val margin = 70f
         val snakeHead = state.primarySnake?.headPosition ?: Vec2(arena.x / 2f, arena.y / 2f)
@@ -79,21 +83,21 @@ object PowerUpSystem {
         // Determine type based on level and sub-stage
         val availableTypes = if (state.runDifficulty.helpfulPowerUpsOnly) {
             listOf(
-                com.snakechase.app.domain.model.PowerUpType.SHIELD,
-                com.snakechase.app.domain.model.PowerUpType.GHOST_WALK,
-                com.snakechase.app.domain.model.PowerUpType.SPEED_BURST,
+                PowerUpType.SHIELD,
+                PowerUpType.GHOST_WALK,
+                PowerUpType.SPEED_BURST,
             )
         } else if (state.levelId <= 1) {
-            listOf(com.snakechase.app.domain.model.PowerUpType.SPEED_BURST, com.snakechase.app.domain.model.PowerUpType.SCORE_MAGNET)
+            listOf(PowerUpType.SPEED_BURST, PowerUpType.SCORE_MAGNET)
         } else if (state.subStageDeaths >= 2) {
-            listOf(com.snakechase.app.domain.model.PowerUpType.SHIELD, com.snakechase.app.domain.model.PowerUpType.GHOST_WALK)
+            listOf(PowerUpType.SHIELD, PowerUpType.GHOST_WALK)
         } else {
-            com.snakechase.app.domain.model.PowerUpType.entries
+            PowerUpType.entries
         }
 
         val selectedType = availableTypes[Random.nextInt(availableTypes.size)]
 
-        return com.snakechase.app.domain.model.PowerUpOrb(
+        return PowerUpOrb(
             type = selectedType,
             position = bestPos,
             radius = 22f,
@@ -107,7 +111,7 @@ object PowerUpSystem {
     /**
      * Checks if the player touches the power-up orb.
      */
-    fun checkCollection(player: PlayerOrb, orb: com.snakechase.app.domain.model.PowerUpOrb): Boolean {
+    fun checkCollection(player: PlayerOrb, orb: PowerUpOrb): Boolean {
         if (orb.isCollected) return false
         val dist = player.position.distanceTo(orb.position)
         return dist <= (player.radius + orb.radius + 6f)
@@ -117,14 +121,14 @@ object PowerUpSystem {
      * Ticks active power-ups and manages field orb lifetime.
      */
     fun tickPowerUps(
-        orb: com.snakechase.app.domain.model.PowerUpOrb?,
-        activeList: List<com.snakechase.app.domain.model.ActivePowerUp>,
+        orb: PowerUpOrb?,
+        activeList: List<ActivePowerUp>,
         player: PlayerOrb,
         levelId: Int,
         deltaMs: Long,
-    ): Triple<com.snakechase.app.domain.model.PowerUpOrb?, List<com.snakechase.app.domain.model.ActivePowerUp>, com.snakechase.app.domain.model.PowerUpType?> {
+    ): Triple<PowerUpOrb?, List<ActivePowerUp>, PowerUpType?> {
         var updatedOrb = orb
-        var newlyCollectedType: com.snakechase.app.domain.model.PowerUpType? = null
+        var newlyCollectedType: PowerUpType? = null
 
         // 1. Decay active power-ups
         val updatedActive = activeList.mapNotNull { p ->
@@ -139,7 +143,7 @@ object PowerUpSystem {
                 val duration = getPowerUpDurationMs(updatedOrb.type, levelId)
                 // Replace or add active power-up
                 val existingIdx = updatedActive.indexOfFirst { it.type == updatedOrb!!.type }
-                val newActive = com.snakechase.app.domain.model.ActivePowerUp(
+                val newActive = ActivePowerUp(
                     type = updatedOrb.type,
                     remainingMs = duration,
                     maxMs = duration,

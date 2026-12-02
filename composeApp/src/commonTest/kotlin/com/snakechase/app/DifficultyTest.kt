@@ -1,7 +1,10 @@
 package com.snakechase.app
 
 import com.snakechase.app.domain.model.Difficulty
+import com.snakechase.app.domain.model.GamePhase
 import com.snakechase.app.domain.model.GameState
+import com.snakechase.app.domain.model.PowerUpType
+import com.snakechase.app.domain.model.ShieldState
 import com.snakechase.app.domain.model.UserSettings
 import com.snakechase.app.engine.GameEngine
 import com.snakechase.app.engine.ObstacleController
@@ -38,20 +41,20 @@ class DifficultyTest {
 
     @Test
     fun easy_handsOutAShieldAsEachStageBegins_otherModesDoNot() {
-        fun firstOrb(d: Difficulty): com.snakechase.app.domain.model.PowerUpType? {
+        fun firstOrb(d: Difficulty): PowerUpType? {
             var s = GameEngine.startLevel(1, GameState(settings = UserSettings(difficulty = d)))
-                .copy(phase = com.snakechase.app.domain.model.GamePhase.PLAYING, godModeEnabled = true)
+                .copy(phase = GamePhase.PLAYING, godModeEnabled = true)
             repeat(30) { s = GameEngine.tick(s, null, 16L).newState }
             return s.activePowerUpOrb?.type
         }
-        assertEquals(com.snakechase.app.domain.model.PowerUpType.SHIELD, firstOrb(Difficulty.EASY))
+        assertEquals(PowerUpType.SHIELD, firstOrb(Difficulty.EASY))
         assertEquals(null, firstOrb(Difficulty.HARD))
     }
 
     @Test
     fun easy_rescuesTheFirstCatchInAStage_butNotTheSecond() {
         var s = GameEngine.startLevel(1, GameState(settings = UserSettings(difficulty = Difficulty.EASY)))
-            .copy(phase = com.snakechase.app.domain.model.GamePhase.PLAYING)
+            .copy(phase = GamePhase.PLAYING)
         fun caught(st: GameState): GameState {
             val onOrb = st.copy(
                 primarySnake = st.primarySnake!!.copy(headPosition = st.player.position, stunRemainingMs = 0L),
@@ -61,10 +64,10 @@ class DifficultyTest {
             return GameEngine.tick(onOrb, st.player.position, 16L).newState
         }
         s = caught(s)
-        assertEquals(com.snakechase.app.domain.model.GamePhase.PLAYING, s.phase, "first catch: rescued")
+        assertEquals(GamePhase.PLAYING, s.phase, "first catch: rescued")
         assertTrue(s.shieldState.isActive, "rescue gives a short shield")
-        s = caught(s.copy(shieldState = com.snakechase.app.domain.model.ShieldState()))
-        assertEquals(com.snakechase.app.domain.model.GamePhase.GAME_OVER, s.phase, "second catch in the same stage ends the run")
+        s = caught(s.copy(shieldState = ShieldState()))
+        assertEquals(GamePhase.GAME_OVER, s.phase, "second catch in the same stage ends the run")
     }
 
     @Test

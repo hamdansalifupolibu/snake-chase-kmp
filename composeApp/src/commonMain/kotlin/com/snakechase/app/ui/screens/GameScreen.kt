@@ -1,6 +1,8 @@
 package com.snakechase.app.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -38,6 +40,8 @@ import com.snakechase.app.domain.model.GamePhase
 import com.snakechase.app.domain.model.GameState
 import com.snakechase.app.domain.model.JoystickSide
 import com.snakechase.app.domain.model.SteeringMode
+import com.snakechase.app.domain.model.Vec2
+import com.snakechase.app.platform.isKeyboardPrimary
 import com.snakechase.app.presentation.GameIntent
 import com.snakechase.app.presentation.GameViewModel
 import com.snakechase.app.ui.canvas.GameCanvas
@@ -47,8 +51,17 @@ import com.snakechase.app.ui.components.HudOverlay
 import com.snakechase.app.ui.components.PauseOverlay
 import com.snakechase.app.ui.components.SettingsOverlay
 import com.snakechase.app.ui.components.VirtualJoystick
+import com.snakechase.app.ui.components.levelLook
+import com.snakechase.app.ui.theme.ArcadeChip
+import com.snakechase.app.ui.theme.ArcadeTag
+import com.snakechase.app.ui.theme.Banana
+import com.snakechase.app.ui.theme.Cream
+import com.snakechase.app.ui.theme.Ink
+import com.snakechase.app.ui.theme.OutlinedText
+import com.snakechase.app.ui.theme.displayStyle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import kotlin.math.sqrt
 
 @Composable
 fun GameScreen(
@@ -87,13 +100,13 @@ fun GameScreen(
                             if (Key.D in activeKeys || Key.DirectionRight in activeKeys) dx += 1f
 
                             if (dx != 0f || dy != 0f) {
-                                val len = kotlin.math.sqrt(dx * dx + dy * dy)
+                                val len = sqrt(dx * dx + dy * dy)
                                 val dtSec = deltaMs / 1000f
                                 val speedPxPerSec = 520f * state.settings.touchSensitivity
                                 val moveDist = speedPxPerSec * dtSec
                                 viewModel.handleIntent(
                                     GameIntent.PlayerDragDelta(
-                                        com.snakechase.app.domain.model.Vec2((dx / len) * moveDist, (dy / len) * moveDist),
+                                        Vec2((dx / len) * moveDist, (dy / len) * moveDist),
                                     ),
                                 )
                             }
@@ -288,13 +301,13 @@ fun GameScreen(
         }
 
         // 8. Desktop Hotkey HUD Overlay (Non-intrusive bottom margin badge)
-        if (com.snakechase.app.platform.isKeyboardPrimary &&
+        if (isKeyboardPrimary &&
             state.phase == GamePhase.PLAYING &&
             state.settings.steeringMode != SteeringMode.VIRTUAL_STICK
         ) {
-            com.snakechase.app.ui.theme.ArcadeChip(
+            ArcadeChip(
                 "WASD move · Space dash · Esc pause",
-                fill = com.snakechase.app.ui.theme.Cream,
+                fill = Cream,
                 modifier = Modifier.align(Alignment.BottomStart).padding(start = 20.dp, bottom = 14.dp),
             )
         }
@@ -305,24 +318,24 @@ fun GameScreen(
 @Composable
 internal fun CountdownStamp(levelId: Int, label: String, number: Int) {
     Box(
-        modifier = Modifier.fillMaxSize().background(com.snakechase.app.ui.theme.Ink.copy(alpha = 0.45f)),
+        modifier = Modifier.fillMaxSize().background(Ink.copy(alpha = 0.45f)),
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            val look = com.snakechase.app.ui.components.levelLook(levelId)
-            com.snakechase.app.ui.theme.ArcadeTag(label, look.accent)
+            val look = levelLook(levelId)
+            ArcadeTag(label, look.accent)
             Spacer(modifier = Modifier.height(10.dp))
             // Each number slams in from big to normal, like a stamp.
-            val stamp = remember(number) { androidx.compose.animation.core.Animatable(1.8f) }
+            val stamp = remember(number) { Animatable(1.8f) }
             LaunchedEffect(number) {
-                stamp.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.45f, stiffness = 500f))
+                stamp.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 500f))
             }
-            com.snakechase.app.ui.theme.OutlinedText(
+            OutlinedText(
                 text = if (number in 1..3) "$number" else "Go!",
-                style = com.snakechase.app.ui.theme.displayStyle(120.sp),
-                fill = if (number in 1..3) look.accent else com.snakechase.app.ui.theme.Banana,
+                style = displayStyle(120.sp),
+                fill = if (number in 1..3) look.accent else Banana,
                 outlineWidth = 12.dp,
-                halo = com.snakechase.app.ui.theme.Cream,
+                halo = Cream,
                 haloWidth = 22.dp,
                 shadow = 8.dp,
                 modifier = Modifier.graphicsLayer {

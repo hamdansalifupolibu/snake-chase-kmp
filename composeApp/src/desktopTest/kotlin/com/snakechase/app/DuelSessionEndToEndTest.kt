@@ -1,6 +1,7 @@
 package com.snakechase.app
 
 import com.snakechase.app.domain.model.DuelPhase
+import com.snakechase.app.engine.MultiplayerTickResult
 import com.snakechase.app.network.DuelSession
 import com.snakechase.app.network.LanGuestTransport
 import com.snakechase.app.network.LanHostTransport
@@ -87,7 +88,7 @@ class DuelSessionEndToEndTest {
 
         // Host ends round 1: guest's transition overlay must describe round 1, not round 2.
         onHost {
-            host.onHostTick(com.snakechase.app.engine.MultiplayerTickResult(newState = host.state, roundCompleted = true))
+            host.onHostTick(MultiplayerTickResult(newState = host.state, roundCompleted = true))
         }
         awaitTrue("guest shows round transition") { onGuest { guest.state.phase == DuelPhase.ROUND_TRANSITION } }
         assertEquals(1, onGuest { guest.state.round }, "overlay must say ROUND 1 CONCLUDED")

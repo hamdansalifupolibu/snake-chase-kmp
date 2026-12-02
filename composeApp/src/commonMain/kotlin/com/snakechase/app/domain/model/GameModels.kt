@@ -1,5 +1,7 @@
 package com.snakechase.app.domain.model
 
+import com.snakechase.app.profile.DailyClaim
+import com.snakechase.app.profile.PlayerProfile
 import kotlinx.serialization.Serializable
 import kotlin.math.cos
 import kotlin.math.sin
@@ -250,11 +252,11 @@ data class GameState(
     /** Orb skins this run just earned, waiting to be celebrated on the result screen. */
     val newOrbSkins: List<OrbSkin> = emptyList(),
     // ── Player profile & wallet ───────────────────────────────────────────────
-    val profile: com.snakechase.app.profile.PlayerProfile = com.snakechase.app.profile.PlayerProfile(),
+    val profile: PlayerProfile = PlayerProfile(),
     /** Coins earned by the run that just ended (shown on the result screens). */
     val lastRunCoins: Int = 0,
     /** Today's daily reward, shown once until dismissed. */
-    val dailyClaim: com.snakechase.app.profile.DailyClaim? = null,
+    val dailyClaim: DailyClaim? = null,
     val showProfileOverlay: Boolean = false,
     // ── Phase 2: Shield Power-Up Orb ──────────────────────────────────────────
     val shieldOrb: ShieldOrb? = null,

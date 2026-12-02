@@ -9,6 +9,7 @@ import com.snakechase.app.domain.model.SnakeEntity
 import com.snakechase.app.domain.model.SnakeSkin
 import com.snakechase.app.domain.model.Vec2
 import com.snakechase.app.levels.SnakeThemeConfig
+import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -165,10 +166,10 @@ object SnakeRenderer {
                 val spinAngle = (snake.stunRemainingMs / 80f)
                 val starCount = 3
                 for (s in 0 until starCount) {
-                    val starOrbitAngle = spinAngle + (s * (2 * kotlin.math.PI.toFloat() / starCount))
+                    val starOrbitAngle = spinAngle + (s * (2 * PI.toFloat() / starCount))
                     val starOffset = Vec2(
-                        kotlin.math.cos(starOrbitAngle) * (snake.headRadius + 8f),
-                        kotlin.math.sin(starOrbitAngle) * (snake.headRadius + 6f) - 6f,
+                        cos(starOrbitAngle) * (snake.headRadius + 8f),
+                        sin(starOrbitAngle) * (snake.headRadius + 6f) - 6f,
                     )
                     val starPos = snake.headPosition + starOffset
                     drawCircle(color = Color(0xFFFFE844), radius = 2.8f, center = Offset(starPos.x, starPos.y))

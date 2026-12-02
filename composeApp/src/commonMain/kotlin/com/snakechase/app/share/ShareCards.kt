@@ -3,6 +3,7 @@ package com.snakechase.app.share
 import com.snakechase.app.domain.model.DuelMatchResult
 import com.snakechase.app.domain.model.OrbSkin
 import com.snakechase.app.domain.model.SnakeSkin
+import com.snakechase.app.network.firebase.FirebaseConfig
 import com.snakechase.app.profile.Badge
 import com.snakechase.app.profile.PlayerCard
 
@@ -44,7 +45,7 @@ object ShareCards {
     private const val TAG = "#SnakeChase"
 
     /** Every shared message ends with a link that opens the game in the browser, no install. */
-    private val PLAY = "Play free in your browser: ${com.snakechase.app.network.firebase.FirebaseConfig.WEB_URL}"
+    private val PLAY = "Play free in your browser: ${FirebaseConfig.WEB_URL}"
 
     fun levelClear(
         levelId: Int,

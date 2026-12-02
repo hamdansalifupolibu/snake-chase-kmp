@@ -1,6 +1,7 @@
 package com.snakechase.app.ui.canvas
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -118,7 +119,7 @@ object SkinPainter {
                 drawCircle(Color(0xFFFFC2EE), r * 0.8f, c, style = Stroke(max(0.8f, r * 0.1f)))
             }
             SnakeSkin.FOREST_PHANTOM -> {
-                drawArc(Color(0xFF1C5A2C), 200f, 140f, false, c - Offset(r * 0.75f, r * 0.75f), androidx.compose.ui.geometry.Size(r * 1.5f, r * 1.5f), style = Stroke(max(1f, r * 0.2f)))
+                drawArc(Color(0xFF1C5A2C), 200f, 140f, false, c - Offset(r * 0.75f, r * 0.75f), Size(r * 1.5f, r * 1.5f), style = Stroke(max(1f, r * 0.2f)))
                 if (i % 3 == 0) {
                     val glow = twinkle(t, i)
                     drawCircle(Color(0xFFC8F560).copy(alpha = 0.25f * glow), r * 0.8f, c)
@@ -133,7 +134,7 @@ object SkinPainter {
             }
             SnakeSkin.ICE_CRYSTAL -> {
                 rotate(45f + i * 20f, c) {
-                    drawRect(Color.White.copy(alpha = 0.85f), c - Offset(r * 0.3f, r * 0.3f), androidx.compose.ui.geometry.Size(r * 0.6f, r * 0.6f))
+                    drawRect(Color.White.copy(alpha = 0.85f), c - Offset(r * 0.3f, r * 0.3f), Size(r * 0.6f, r * 0.6f))
                 }
                 val g = twinkle(t, i, 4f)
                 if (g > 0.6f) {

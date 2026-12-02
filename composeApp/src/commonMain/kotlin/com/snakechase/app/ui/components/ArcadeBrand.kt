@@ -52,6 +52,7 @@ import com.snakechase.app.ui.theme.displayStyle
 import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cos
+import kotlin.math.floor
 import kotlin.math.sin
 
 private const val TAU = (2 * PI).toFloat()
@@ -220,7 +221,7 @@ fun JungleBackdrop(modifier: Modifier = Modifier, framingOnly: Boolean = false, 
     }
 }
 
-private fun fract(v: Float) = v - kotlin.math.floor(v)
+private fun fract(v: Float) = v - floor(v)
 
 /** How the leaf frame looks in each world. [rim] glows along the leaf edges. */
 private class LeafSkin(val dark: Color, val mid: Color, val light: Color, val rim: Color? = null, val frosted: Boolean = false)

@@ -19,6 +19,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.Clock
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -149,13 +150,13 @@ internal class DirectionReader(private val lossyKey: String, private val onMessa
 
     private fun deliverEvents(map: JsonObject) = map.keys.sorted().forEach { k -> deliverEvent(k, map.getValue(k)) }
 
-    private fun deliverEvent(key: String, value: kotlinx.serialization.json.JsonElement) {
+    private fun deliverEvent(key: String, value: JsonElement) {
         if (key <= lastEventKey) return
         lastEventKey = key
         deliverValue(value)
     }
 
-    private fun deliverValue(value: kotlinx.serialization.json.JsonElement) {
+    private fun deliverValue(value: JsonElement) {
         if (value is JsonNull) return
         runCatching { value.jsonPrimitive.content }.getOrNull()?.let(onMessage)
     }

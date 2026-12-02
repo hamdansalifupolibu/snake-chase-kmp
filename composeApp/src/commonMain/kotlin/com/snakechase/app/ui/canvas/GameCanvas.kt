@@ -1,6 +1,10 @@
 package com.snakechase.app.ui.canvas
 
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -25,6 +29,8 @@ import com.snakechase.app.levels.LevelRegistry
 import com.snakechase.app.ui.components.LevelBackdrop
 import com.snakechase.app.ui.components.levelLook
 import com.snakechase.app.ui.theme.Ink
+import kotlin.math.cos
+import kotlin.math.sin
 
 @Composable
 fun GameCanvas(
@@ -88,11 +94,11 @@ fun GameCanvas(
 
     val look = levelLook(state.levelId)
     // Free-running clock for animated skins (rainbow, lava, sparkles), even in duels and pauses.
-    val skinClock by androidx.compose.animation.core.rememberInfiniteTransition(label = "skin").animateFloat(
+    val skinClock by rememberInfiniteTransition(label = "skin").animateFloat(
         initialValue = 0f,
         targetValue = 600f,
-        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
-            androidx.compose.animation.core.tween(600_000, easing = androidx.compose.animation.core.LinearEasing),
+        animationSpec = infiniteRepeatable(
+            tween(600_000, easing = LinearEasing),
         ),
         label = "skinClock",
     )
@@ -117,7 +123,7 @@ fun GameCanvas(
                 val seed = (state.hud.survivalTimeMs % 100).toFloat()
                 val angle = seed * 0.628f
                 val mag = state.screenShakeIntensity
-                Pair(kotlin.math.cos(angle) * mag, kotlin.math.sin(angle) * mag)
+                Pair(cos(angle) * mag, sin(angle) * mag)
             } else {
                 Pair(0f, 0f)
             }

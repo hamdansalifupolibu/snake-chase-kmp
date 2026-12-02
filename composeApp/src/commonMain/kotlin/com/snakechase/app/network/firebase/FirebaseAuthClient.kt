@@ -12,6 +12,7 @@ import io.ktor.http.isSuccess
 import io.ktor.http.parameters
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.datetime.Clock
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -120,7 +121,7 @@ class FirebaseAuthClient(
         expiresAtMs = null
     }
 
-    private fun nowMs(): Long = kotlinx.datetime.Clock.System.now().toEpochMilliseconds()
+    private fun nowMs(): Long = Clock.System.now().toEpochMilliseconds()
 
     private companion object {
         const val KEY_REFRESH = "firebase_refresh_token"

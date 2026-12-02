@@ -1,6 +1,7 @@
 package com.snakechase.app
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
@@ -89,7 +90,7 @@ class DuelLobbyUiTest {
         }
     }
 
-    private fun androidx.compose.ui.test.SemanticsNodeInteraction.assertExistsSafely() {
+    private fun SemanticsNodeInteraction.assertExistsSafely() {
         assertExists()
     }
 }

@@ -39,18 +39,31 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.snakechase.app.domain.model.GameState
+import com.snakechase.app.domain.model.HapticStyle
+import com.snakechase.app.domain.model.SnakeSkin
+import com.snakechase.app.domain.model.SoundId
 import com.snakechase.app.levels.Cheers
 import com.snakechase.app.levels.LevelRegistry
+import com.snakechase.app.levels.LevelStars
+import com.snakechase.app.platform.AudioManager
+import com.snakechase.app.platform.HapticsManager
 import com.snakechase.app.presentation.GameIntent
 import com.snakechase.app.presentation.GameViewModel
+import com.snakechase.app.share.ShareCardData
+import com.snakechase.app.share.ShareCards
 import com.snakechase.app.ui.components.CelebrationLayer
 import com.snakechase.app.ui.components.ChampionCelebration
 import com.snakechase.app.ui.components.DifficultyBadge
 import com.snakechase.app.ui.components.LevelBackdrop
+import com.snakechase.app.ui.components.OrbUnlockCelebration
+import com.snakechase.app.ui.components.SkinPreview
+import com.snakechase.app.ui.components.SkinUnlockCelebration
 import com.snakechase.app.ui.components.SnakeChaseLogo
 import com.snakechase.app.ui.components.SunRays
 import com.snakechase.app.ui.components.levelLook
+import com.snakechase.app.ui.components.rarityColor
 import com.snakechase.app.ui.components.rememberCelebrationState
+import com.snakechase.app.ui.share.SharePage
 import com.snakechase.app.ui.share.shareIdentity
 import com.snakechase.app.ui.theme.ArcadeButton
 import com.snakechase.app.ui.theme.ArcadeDialog
@@ -67,6 +80,8 @@ import com.snakechase.app.ui.theme.Moss
 import com.snakechase.app.ui.theme.OutlinedText
 import com.snakechase.app.ui.theme.RatingStar
 import com.snakechase.app.ui.theme.displayStyle
+import kotlinx.coroutines.delay
+import org.koin.compose.koinInject
 
 @Composable
 fun LevelVictoryScreen(
@@ -82,11 +97,11 @@ fun LevelVictoryScreen(
     val maxScore = result?.levelScoreMax ?: level.scoringConfig.levelScoreMax
     // Everything this clear unlocked: the level's skin and any three-star skins.
     val newSkins = listOfNotNull(result?.skinUnlocked) + result?.bonusSkins.orEmpty()
-    var celebrating by remember { mutableStateOf<List<com.snakechase.app.domain.model.SnakeSkin>>(emptyList()) }
+    var celebrating by remember { mutableStateOf<List<SnakeSkin>>(emptyList()) }
     // Orb skins earned in the run wait until the stars and snake skins have had their moment.
     var orbsTurn by remember { mutableStateOf(false) }
     var showChampion by remember { mutableStateOf(false) }
-    var shareCard by remember { mutableStateOf<com.snakechase.app.share.ShareCardData?>(null) }
+    var shareCard by remember { mutableStateOf<ShareCardData?>(null) }
     val cheer = remember(result) {
         Cheers.forClear(state.levelId, stars, newBest = result?.isNewPersonalBest == true, firstClear = result?.firstClear == true, seed = finalScore)
     }
@@ -99,31 +114,31 @@ fun LevelVictoryScreen(
 
     // Stars stamp in one after another, overshooting like a rubber stamp, each with a
     // rising chime, a buzz and a firework, so a three-star clear sounds and feels bigger.
-    val audio = org.koin.compose.koinInject<com.snakechase.app.platform.AudioManager>()
-    val haptics = org.koin.compose.koinInject<com.snakechase.app.platform.HapticsManager>()
+    val audio = koinInject<AudioManager>()
+    val haptics = koinInject<HapticsManager>()
     val starScales = remember { List(3) { Animatable(0f) } }
     val shownScore = remember { Animatable(0f) }
     val stampScale = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
-        kotlinx.coroutines.delay(450) // let the card pop in first
+        delay(450) // let the card pop in first
         for (i in 0 until stars.coerceIn(1, 3)) {
             starScales[i].snapTo(2.2f)
             // Each star has its own chime (rising C-E-G); the third adds a sparkle.
-            audio.playSfx(listOf(com.snakechase.app.domain.model.SoundId.STAR_1, com.snakechase.app.domain.model.SoundId.STAR_2, com.snakechase.app.domain.model.SoundId.STAR_3)[i])
-            haptics.trigger(if (i == 2) com.snakechase.app.domain.model.HapticStyle.HEAVY else com.snakechase.app.domain.model.HapticStyle.MEDIUM)
+            audio.playSfx(listOf(SoundId.STAR_1, SoundId.STAR_2, SoundId.STAR_3)[i])
+            haptics.trigger(if (i == 2) HapticStyle.HEAVY else HapticStyle.MEDIUM)
             fx.burst(starCenters[i] - layerOrigin, palette[i])
             starScales[i].animateTo(1f, spring(dampingRatio = 0.4f, stiffness = 500f))
-            kotlinx.coroutines.delay(120)
+            delay(120)
         }
         // The score rolls up to its total, then the stamp slams onto the card.
         shownScore.animateTo(finalScore.toFloat(), tween(900, easing = FastOutSlowInEasing))
         if (cheer.stamp != null) {
             stampScale.snapTo(2.6f)
-            audio.playSfx(com.snakechase.app.domain.model.SoundId.LEVEL_COMPLETE, 1.15f)
-            haptics.trigger(com.snakechase.app.domain.model.HapticStyle.HEAVY)
+            audio.playSfx(SoundId.LEVEL_COMPLETE, 1.15f)
+            haptics.trigger(HapticStyle.HEAVY)
             stampScale.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 420f))
         }
-        kotlinx.coroutines.delay(400)
+        delay(400)
         // Last world cleared: the grand finale comes before any new skins.
         if (result?.allLevelsCleared == true) {
             showChampion = true
@@ -188,7 +203,7 @@ fun LevelVictoryScreen(
                         StatLine("Near-miss points", "+${state.score.breakdown.nearMissPoints}")
                         val revives = result?.revivesUsed ?: 0
                         if (revives > 0) {
-                            val cap = com.snakechase.app.levels.LevelStars.maxFor(revives)
+                            val cap = LevelStars.maxFor(revives)
                             StatLine("Revives used", "$revives (max $cap★, clean run for 3★)")
                         }
                     }
@@ -216,9 +231,9 @@ fun LevelVictoryScreen(
             }
 
             newSkins.forEach { skin ->
-                val rarity = com.snakechase.app.ui.components.rarityColor(skin.rarity)
+                val rarity = rarityColor(skin.rarity)
                 ArcadeInset(Modifier.fillMaxWidth(), highlight = rarity) {
-                    com.snakechase.app.ui.components.SkinPreview(skin, Modifier.size(width = 96.dp, height = 44.dp), segments = 8)
+                    SkinPreview(skin, Modifier.size(width = 96.dp, height = 44.dp), segments = 8)
                     Column(Modifier.weight(1f)) {
                         Text("New skin unlocked!", style = displayStyle(14.sp, rarity))
                         Text(skin.displayName, style = displayStyle(17.sp, Cream))
@@ -248,7 +263,7 @@ fun LevelVictoryScreen(
                     icon = ArcadeIcon.Share,
                     fill = Lime,
                     onClick = {
-                        shareCard = com.snakechase.app.share.ShareCards.levelClear(
+                        shareCard = ShareCards.levelClear(
                             levelId = state.levelId,
                             levelName = level.name,
                             stars = stars,
@@ -278,14 +293,14 @@ fun LevelVictoryScreen(
             }
         }
         celebrating.firstOrNull()?.let { skin ->
-            com.snakechase.app.ui.components.SkinUnlockCelebration(skin) { celebrating = celebrating.drop(1) }
+            SkinUnlockCelebration(skin) { celebrating = celebrating.drop(1) }
         }
         if (orbsTurn && celebrating.isEmpty() && !showChampion) {
             state.newOrbSkins.firstOrNull()?.let { orb ->
-                com.snakechase.app.ui.components.OrbUnlockCelebration(orb) { viewModel.handleIntent(GameIntent.OrbCelebrationSeen) }
+                OrbUnlockCelebration(orb) { viewModel.handleIntent(GameIntent.OrbCelebrationSeen) }
             }
         }
-        shareCard?.let { com.snakechase.app.ui.share.SharePage(it) { shareCard = null } }
+        shareCard?.let { SharePage(it) { shareCard = null } }
     }
 }
 
