@@ -13,6 +13,8 @@ past it for points, and clear five hand-painted worlds. Or duel a friend live:
 
 ### ▶ Play it now in your browser: **https://snake-chase01.web.app**
 
+### ⬇ Or install it: [**Snake Chase v1.0.0**](../../releases/latest): Android APK · Windows · macOS · Linux
+
 📄 **Read:** [Essay](ESSAY.md) · [Devlog](DEVLOG.md) · [Architecture](ARCHITECTURE.md) ·
 [Technical decisions](TECH_DECISIONS.md) · [Credits](CREDITS.md)
 
@@ -261,8 +263,11 @@ wrapper.
 | Web (production bundle) | `./gradlew :composeApp:wasmJsBrowserDistribution` → `composeApp/build/dist/wasmJs/productionExecutable` |
 | Tests (desktop, Android and in the browser) | `./gradlew :composeApp:allTests` and `./gradlew ktlintCheck` |
 
-On Windows use `gradlew.bat`. Ready-made builds (Android APK, desktop app) are attached to the
-[Releases](../../releases) page.
+On Windows use `gradlew.bat`. Ready-made builds (signed Android APK, and Windows, macOS and Linux
+installers) are on the [Releases](../../releases/latest) page. Pushing a `v*` tag builds the desktop
+installers on all three systems ([release.yml](.github/workflows/release.yml)). The version number lives
+in one place, `snakechase.version` in `gradle.properties`, and reaches the APK, the installers and the
+in-app label.
 
 ## How it is built
 

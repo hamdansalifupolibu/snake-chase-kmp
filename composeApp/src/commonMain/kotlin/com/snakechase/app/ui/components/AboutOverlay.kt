@@ -39,7 +39,7 @@ fun AboutOverlay(
         }
         ArcadeInset(Modifier.fillMaxWidth()) {
             Text(
-                "Built for the Kotlin Multiplatform Contest 2027. One shared Kotlin codebase drives every platform: " +
+                "Built for the Kotlin Multiplatform Contest. One shared Kotlin codebase drives every platform: " +
                     "Compose Multiplatform UI, the game engine and AI, and online play through Firebase over Ktor.",
                 color = Cream,
                 fontSize = 13.sp,
@@ -63,7 +63,7 @@ fun AboutOverlay(
             ArcadeSectionTitle("Get in touch", color = Banana)
             Text("hamdansalifupolibu@gmail.com", style = displayStyle(15.sp, Banana))
         }
-        Text("© 2027 Snake Chase · Hamdan Salifu Polibu", color = Moss, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        Text("Version ${com.snakechase.app.config.AppVersion.NAME} · © 2026 Snake Chase · Hamdan Salifu Polibu", color = Moss, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         ArcadeButton(text = "Done", fill = Banana, onClick = onClose, modifier = Modifier.align(Alignment.CenterHorizontally))
     }
 }

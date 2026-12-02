@@ -191,7 +191,7 @@ A minimal but real game: one snake, no obstacles, no levels beyond 1, no HUD. Bu
 - [ ] Screenshot pass — capture high-quality screenshots of all 5 levels on Android + Desktop
 - [ ] README final version:
   - App icon + header graphic
-  - Contest badge (Kotlin Multiplatform Contest 2027)
+  - Contest badge (Kotlin Multiplatform Contest)
   - Platform support table with CI badge
   - Screenshots of all 5 levels (landscape grid)
   - How to Run (Android / Desktop / iOS)

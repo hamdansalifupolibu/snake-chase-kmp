@@ -2,6 +2,7 @@ import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -18,6 +19,34 @@ ktlint {
     version.set("1.4.1")
     filter {
         exclude { it.file.path.contains("generated") || it.file.path.contains("${File.separator}build${File.separator}") }
+    }
+}
+
+// One version for every platform, set in gradle.properties.
+val appVersion = providers.gradleProperty("snakechase.version").get()
+val appVersionCode = providers.gradleProperty("snakechase.versionCode").get().toInt()
+
+// The shared code reads the version from a generated constant, so the menu and About box show the
+// same number on Android, desktop, web and iOS without any platform code.
+val generateAppVersion by tasks.registering {
+    val outDir = layout.buildDirectory.dir("generated/appVersion/kotlin")
+    val version = appVersion
+    inputs.property("version", version)
+    outputs.dir(outDir)
+    doLast {
+        val file = outDir.get().file("com/snakechase/app/config/AppVersion.kt").asFile
+        file.parentFile.mkdirs()
+        file.writeText(
+            """
+            |package com.snakechase.app.config
+            |
+            |/** Generated from gradle.properties (snakechase.version). Do not edit. */
+            |object AppVersion {
+            |    const val NAME: String = "$version"
+            |}
+            |
+            """.trimMargin(),
+        )
     }
 }
 
@@ -70,6 +99,10 @@ kotlin {
 
     sourceSets {
         val desktopMain by getting
+
+        commonMain {
+            kotlin.srcDir(generateAppVersion)
+        }
 
         commonMain.dependencies {
             implementation(compose.runtime)
@@ -154,8 +187,21 @@ android {
         applicationId = "com.snakechase.app"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = appVersionCode
+        versionName = appVersion
+    }
+
+    // Release signing: the key lives in the git-ignored keystore.properties + .jks at the repo root.
+    // Without them (CI, other machines) the release build is simply left unsigned.
+    val keystoreFile = rootProject.file("keystore.properties")
+    if (keystoreFile.exists()) {
+        val keys = Properties().apply { keystoreFile.inputStream().use { load(it) } }
+        signingConfigs.create("release") {
+            storeFile = rootProject.file(keys.getProperty("storeFile"))
+            storePassword = keys.getProperty("storePassword")
+            keyAlias = keys.getProperty("keyAlias")
+            keyPassword = keys.getProperty("keyPassword")
+        }
     }
 
     packaging {
@@ -167,6 +213,7 @@ android {
     buildTypes {
         getByName("release") {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 
@@ -183,14 +230,28 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "Snake Chase"
-            packageVersion = "1.0.0"
-            description = "A 5-level survival game with intelligent AI predators"
-            copyright = "© 2026 Snake Chase"
+            packageVersion = appVersion
+            description = "Snake Chase: you're the food. Outrun snakes that read your moves."
+            copyright = "© 2026 Hamdan Salifu Polibu"
+            vendor = "Hamdan Salifu Polibu"
 
             windows {
+                iconFile.set(project.file("icons/snakechase.ico"))
                 menuGroup = "Snake Chase"
                 upgradeUuid = "8A2B3C4D-5E6F-7081-92A3-B4C5D6E7F801"
                 dirChooser = true
+                // Installs for the current user: no administrator prompt for a judge trying it out.
+                perUserInstall = true
+                shortcut = true
+                menu = true
+            }
+            macOS {
+                iconFile.set(project.file("icons/snakechase.icns"))
+                bundleID = "com.snakechase.app"
+            }
+            linux {
+                iconFile.set(project.file("icons/snakechase.png"))
+                shortcut = true
             }
         }
     }

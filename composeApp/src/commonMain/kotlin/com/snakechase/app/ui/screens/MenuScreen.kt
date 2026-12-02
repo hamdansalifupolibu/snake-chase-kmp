@@ -226,7 +226,7 @@ fun MenuScreen(
                 if (!isCompactHeight) {
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(
-                        text = "Hamdan Salifu Polibu · Kotlin Multiplatform Contest 2027" +
+                        text = "Hamdan Salifu Polibu · Kotlin Multiplatform Contest · v${com.snakechase.app.config.AppVersion.NAME}" +
                             if (state.judgeEdition) "  ·  Judge edition: everything is unlocked" else "",
                         color = Moss,
                         fontSize = 11.sp,
