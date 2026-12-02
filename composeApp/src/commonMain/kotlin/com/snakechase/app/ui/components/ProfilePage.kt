@@ -4,7 +4,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -34,7 +33,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -61,7 +59,6 @@ import com.snakechase.app.ui.theme.OutlinedText
 import com.snakechase.app.ui.theme.RatingStar
 import com.snakechase.app.ui.theme.Sky
 import com.snakechase.app.ui.theme.displayStyle
-import org.jetbrains.compose.resources.painterResource
 
 /** Each rank has its own colour: the avatar ring, the title and the progress bar wear it. */
 fun rankColor(rank: Rank): Color = when (rank) {
@@ -206,7 +203,7 @@ private fun WorldChip(levelId: Int, stars: Int, modifier: Modifier) {
     val shape = RoundedCornerShape(10.dp)
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.fillMaxWidth().height(36.dp).clip(shape).border(2.5.dp, if (stars > 0) levelLook(levelId).accent else Ink, shape)) {
-            Image(painterResource(levelArt(levelId)), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alpha = if (stars > 0) 1f else 0.35f)
+            LevelArtImage(levelId, Modifier.fillMaxSize(), alpha = if (stars > 0) 1f else 0.35f)
         }
         Row(Modifier.padding(top = 2.dp)) { repeat(3) { RatingStar(filled = it < stars, size = 12.dp) } }
     }

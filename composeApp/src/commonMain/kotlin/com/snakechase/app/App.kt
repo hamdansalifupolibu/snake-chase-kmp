@@ -37,6 +37,7 @@ import com.snakechase.app.ui.screens.MenuScreen
 import com.snakechase.app.ui.screens.MultiplayerScreen
 import com.snakechase.app.ui.theme.BaseNavy
 import com.snakechase.app.ui.theme.SnakeChaseTheme
+import kotlinx.coroutines.flow.first
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -53,8 +54,8 @@ fun App() {
                 .windowInsetsPadding(WindowInsets.safeDrawing),
             color = BaseNavy,
         ) {
-            // First in the tree, so the root owns the artwork downloads (see KeepLevelArtLoaded).
-            com.snakechase.app.ui.components.KeepLevelArtLoaded()
+            // Start loading the five level paintings now, while the launch screen is up (see LevelArt).
+            com.snakechase.app.ui.components.LevelArt.preload()
             val viewModel = koinViewModel<GameViewModel>()
             val audioManager = koinInject<AudioManager>()
             val hapticsManager = koinInject<HapticsManager>()
@@ -204,7 +205,12 @@ fun App() {
                     // Opening moment: the original painting, the logo and a bead loader, then fade in.
                     var showLaunch by remember { mutableStateOf(true) }
                     LaunchedEffect(Unit) {
+                        // Stay up until the five level paintings are ready, so the menu opens complete;
+                        // on a slow connection, open anyway after a while (late paintings fade in).
                         kotlinx.coroutines.delay(LAUNCH_SCREEN_MS)
+                        kotlinx.coroutines.withTimeoutOrNull(LAUNCH_ART_WAIT_MS) {
+                            com.snakechase.app.ui.components.LevelArt.loaded.first { it.size == com.snakechase.app.ui.components.LevelArt.COUNT }
+                        }
                         showLaunch = false
                     }
                     androidx.compose.animation.AnimatedVisibility(
@@ -231,5 +237,8 @@ private fun InLevelTheme(levelId: Int, content: @Composable () -> Unit) {
     )
 }
 
-/** How long the launch screen stays up before fading into the game. */
+/** The shortest time the launch screen stays up before fading into the game. */
 private const val LAUNCH_SCREEN_MS = 2_000L
+
+/** After that, how much longer it may wait for the level paintings on a slow connection. */
+private const val LAUNCH_ART_WAIT_MS = 8_000L

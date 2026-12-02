@@ -1,7 +1,6 @@
 package com.snakechase.app.ui.share
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -27,7 +26,6 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -42,7 +40,7 @@ import com.snakechase.app.share.ShareStat
 import com.snakechase.app.ui.canvas.OrbPainter
 import com.snakechase.app.ui.canvas.SkinPainter
 import com.snakechase.app.ui.components.AvatarBadge
-import com.snakechase.app.ui.components.levelArt
+import com.snakechase.app.ui.components.LevelArtImage
 import com.snakechase.app.ui.components.levelLook
 import com.snakechase.app.ui.theme.Banana
 import com.snakechase.app.ui.theme.Berry
@@ -54,7 +52,6 @@ import com.snakechase.app.ui.theme.OutlinedText
 import com.snakechase.app.ui.theme.RatingStar
 import com.snakechase.app.ui.theme.Sky
 import com.snakechase.app.ui.theme.displayStyle
-import org.jetbrains.compose.resources.painterResource
 import kotlin.math.atan2
 import kotlin.math.sin
 
@@ -79,7 +76,7 @@ fun ShareCardView(card: ShareCardData, modifier: Modifier = Modifier) {
     // The card must look identical whatever the device's text size setting is.
     CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 1f)) {
         Box(modifier.clip(shape).background(Ink).border(4.dp, Ink, shape)) {
-            Image(painterResource(levelArt(card.levelId)), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            LevelArtImage(card.levelId, Modifier.fillMaxSize())
             Box(
                 Modifier.fillMaxSize().background(
                     Brush.verticalGradient(

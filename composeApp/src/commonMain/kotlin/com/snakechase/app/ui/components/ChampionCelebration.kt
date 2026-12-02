@@ -2,7 +2,6 @@ package com.snakechase.app.ui.components
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -21,7 +20,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -42,7 +40,6 @@ import com.snakechase.app.ui.theme.OutlinedText
 import com.snakechase.app.ui.theme.RatingStar
 import com.snakechase.app.ui.theme.displayStyle
 import kotlinx.coroutines.delay
-import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.koinInject
 
 /**
@@ -114,11 +111,9 @@ fun ChampionCelebration(totalStars: Int, onDone: () -> Unit) {
                                 rotationZ = (id - 3) * 4f
                             },
                         ) {
-                            Image(
-                                painterResource(levelArt(id)),
-                                null,
+                            LevelArtImage(
+                                id,
                                 Modifier.size(if (roomy) 84.dp else 60.dp, if (roomy) 56.dp else 40.dp).clip(shape).border(3.dp, levelLook(id).accent, shape),
-                                contentScale = ContentScale.Crop,
                             )
                             Box(Modifier.align(Alignment.BottomEnd).border(2.dp, Ink, RoundedCornerShape(50))) {
                                 RatingStar(filled = true, size = 22.dp)

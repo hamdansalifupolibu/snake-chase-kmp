@@ -7,7 +7,6 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,19 +16,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.jetbrains.compose.resources.painterResource
-import snakechase.composeapp.generated.resources.Res
-import snakechase.composeapp.generated.resources.bg_landing
 import kotlin.math.PI
 import kotlin.math.sin
 
@@ -44,12 +40,7 @@ private val GlowCore = Color(0xFFE9F6FF)
 @Composable
 fun LaunchScreen(modifier: Modifier = Modifier) {
     Box(modifier.fillMaxSize().background(Color(0xFF0E1030))) {
-        Image(
-            painter = painterResource(Res.drawable.bg_landing),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize(),
-        )
+        LevelArtImage(1, Modifier.fillMaxSize())
         // Darken the bottom so the loader reads on any screen shape.
         Box(
             Modifier.fillMaxSize().background(
@@ -64,8 +55,9 @@ fun LaunchScreen(modifier: Modifier = Modifier) {
             SnakeChaseLogo(compact = false, modifier = Modifier.padding(top = 12.dp))
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 BeadLoader()
+                val worlds = LevelArt.loaded.collectAsState().value.size
                 Text(
-                    "Loading the jungle…",
+                    if (worlds < LevelArt.COUNT) "Painting the worlds… $worlds / ${LevelArt.COUNT}" else "Ready!",
                     color = GlowCore.copy(alpha = 0.85f),
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
